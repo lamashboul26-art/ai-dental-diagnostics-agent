@@ -50,7 +50,7 @@ A GPU is not needed. The app runs on a normal laptop CPU.
 
 `setup.bat` installs Python 3.12 and the Microsoft Visual C++ Redistributable by itself if they are missing (with Windows' `winget`; if that is not possible it opens the official download page), creates the Python environment, installs the packages, downloads the 9 model files from Releases (`get_models.py`) and starts the app. The first run takes about 20–30 minutes; when it finishes, the app opens at `http://localhost:8000`.
 
-> **Antivirus note:** some antivirus programs may quarantine a new `.bat` file from the internet. `setup.bat` only runs the steps listed above; you can restore it from the antivirus quarantine, or follow the step-by-step installation below.
+> **Antivirus note:** some antivirus programs (for example Norton) block or quarantine `setup.bat` because it installs software. The file only runs the steps listed above. If that happens, allow it once (in Norton: **More Options → Create exception**) and run `setup.bat` again, or follow the step-by-step installation below.
 
 If you prefer to do it by hand, follow the steps below.
 
