@@ -34,7 +34,7 @@ Other features: tooth chart (odontogram), priority list, zoom viewer, explanatio
 ## Requirements
 
 - Windows 10 or 11
-- Python 3.10 or newer ([python.org](https://www.python.org/downloads/)) – tick **"Add Python to PATH"** while installing
+- Python 3.12 ([python.org](https://www.python.org/downloads/windows/), "Windows installer (64-bit)") – tick **"Add Python to PATH"** while installing
 - About 5 GB of free disk space (Python packages + models)
 - Internet connection for the first install and for Gemini reports
 - A free Gemini API key from [Google AI Studio](https://aistudio.google.com) (optional: without it the app still detects findings and uses a template report)
@@ -43,7 +43,15 @@ A GPU is not needed. The app runs on a normal laptop CPU.
 
 ---
 
-## Installation (PC)
+## Quick install (PC)
+
+1. Install **Python 3.12** and tick **"Add python.exe to PATH"**.
+2. Click **Code → Download ZIP** on this page and unzip it, for example to `Desktop\dental-app`.
+3. Double-click **`setup.bat`** inside the folder. It creates the Python environment, installs the packages, downloads the 9 model files from Releases and starts the app. This takes about 20–30 minutes the first time.
+
+If you prefer to do it by hand, follow the steps below.
+
+## Installation (PC, step by step)
 
 ### 1. Download the code
 
@@ -159,6 +167,7 @@ dental-app/
 ├── agent.py                LangGraph pipeline, models, Gemini, records
 ├── index.html              Web app (PWA)
 ├── static/                 Extra app files and scripts
+├── setup.bat               One-click install (environment, packages, models)
 ├── requirements.txt        Python packages
 ├── start_app.bat           Start the server by hand
 ├── install_autostart.bat   Start the server with Windows
@@ -207,4 +216,4 @@ Full details are in the final project report.
 
 ## Acknowledgements
 
- the creators of DENTEX, AlphaDent, the Mendeley periapical database, the Zenodo crack dataset and the Roboflow datasets; Ultralytics, Meta (SAM 2), LangGraph, FastAPI and Google Gemini.
+The creators of DENTEX, AlphaDent, the Mendeley periapical database, the Zenodo crack dataset and the Roboflow datasets; Ultralytics, Meta (SAM 2), LangGraph, FastAPI and Google Gemini.
