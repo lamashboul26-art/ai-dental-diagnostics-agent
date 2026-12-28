@@ -20,12 +20,11 @@ if defined PY goto :have_python
 if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set PY="%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
 if defined PY goto :have_python
 
-echo [1/5] Python 3.12 was not found. Downloading and installing it ...
-curl -L --fail -o "%TEMP%\python-3.12.8-amd64.exe" "https://www.python.org/ftp/python/3.12.8/python-3.12.8-amd64.exe"
-if errorlevel 1 goto :fail
-"%TEMP%\python-3.12.8-amd64.exe" /passive InstallAllUsers=0 PrependPath=1 Include_launcher=1
-if errorlevel 1 goto :fail
-if not exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" goto :fail
+echo [1/5] Python 3.12 was not found. Installing it with winget (Microsoft) ...
+where winget >nul 2>nul
+if errorlevel 1 goto :no_python
+winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements
+if not exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" goto :no_python
 set PY="%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
 
 :have_python
@@ -34,10 +33,11 @@ echo [1/5] Python 3.12 is ready.
 rem ---------- 2. Microsoft Visual C++ Redistributable (needed by PyTorch) ----------
 if exist "%SystemRoot%\System32\vcruntime140_1.dll" if exist "%SystemRoot%\System32\msvcp140.dll" goto :have_vc
 echo.
-echo [2/5] Installing Microsoft Visual C++ Redistributable (Windows may ask "Yes") ...
-curl -L --fail -o "%TEMP%\vc_redist.x64.exe" "https://aka.ms/vs/17/release/vc_redist.x64.exe"
-if errorlevel 1 goto :fail
-"%TEMP%\vc_redist.x64.exe" /install /passive /norestart
+echo [2/5] Installing Microsoft Visual C++ Redistributable with winget (Windows may ask "Yes") ...
+where winget >nul 2>nul
+if errorlevel 1 goto :no_vc
+winget install -e --id Microsoft.VCRedist.2015+.x64 --silent --accept-package-agreements --accept-source-agreements
+if not exist "%SystemRoot%\System32\vcruntime140_1.dll" goto :no_vc
 :have_vc
 echo [2/5] Visual C++ Redistributable is ready.
 
@@ -86,16 +86,30 @@ curl -L --fail -o "%~1" "%URL%/%~1"
 if errorlevel 1 (
   if exist "%~1" del "%~1"
   set "MODELFAIL=1"
-  exit /b 1
 )
 exit /b 0
+
+:no_python
+echo.
+echo   Python could not be installed automatically.
+echo   The download page opens now. Install "Python 3.12 - Windows installer (64-bit)",
+echo   tick "Add python.exe to PATH", then run setup.bat again.
+start "" "https://www.python.org/downloads/windows/"
+goto :fail
+
+:no_vc
+echo.
+echo   Visual C++ Redistributable could not be installed automatically.
+echo   The download starts now. Run vc_redist.x64.exe, click Install, then run setup.bat again.
+start "" "https://aka.ms/vs/17/release/vc_redist.x64.exe"
+goto :fail
 
 :fail
 echo.
 echo ************************************************
-echo   Setup stopped because of an error.
-echo   Check the internet connection and run setup.bat
-echo   again: finished steps are skipped.
+echo   Setup stopped. Follow the message above (or check
+echo   the internet connection) and run setup.bat again:
+echo   finished steps are skipped.
 echo ************************************************
 pause
 exit /b 1
