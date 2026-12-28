@@ -46,6 +46,7 @@ A GPU is not needed. The app runs on a normal laptop CPU.
 ## Quick install (PC)
 
 1. Install **Python 3.12** and tick **"Add python.exe to PATH"**.
+   Also install the **Microsoft Visual C++ Redistributable (x64)** from https://aka.ms/vs/17/release/vc_redist.x64.exe (PyTorch needs it; many PCs already have it).
 2. Click **Code → Download ZIP** on this page and unzip it, for example to `Desktop\dental-app`.
 3. Double-click **`setup.bat`** inside the folder. It creates the Python environment, installs the packages, downloads the 9 model files from Releases and starts the app. This takes about 20–30 minutes the first time.
 
@@ -155,6 +156,8 @@ The phone uses the PC as its server, so the PC must be on and the server running
 | The report says "template (LLM unavailable)" | No Gemini key, no internet, or the free quota is used up; detection still works |
 | "skipped: best_xxx.pt was not found" | Download that file from Releases and put it next to `server.py` |
 | The phone cannot open the app | Same Wi-Fi? `allow_phone.bat` run once? Server running on the PC? |
+| `ImportError: DLL load failed while importing _C` | Install the Microsoft Visual C++ Redistributable (x64): https://aka.ms/vs/17/release/vc_redist.x64.exe, then run `start_app.bat` again |
+| The browser shows "can't reach this page" | The server is still loading the models (1–3 minutes the first time). Wait for "Uvicorn running" in the black window, then press Refresh |
 | `python` is not recognised | Reinstall Python with **Add Python to PATH** ticked |
 
 ---
