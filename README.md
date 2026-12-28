@@ -3,7 +3,6 @@
 A decision-support app that analyses dental images, marks suspected findings, numbers the teeth and drafts a report that the dentist reviews and approves.
 
 **Developed by:** Lama Ahmad Shboul
-**Supervisor:** Dr. Mohammad Al-Rousan
 **Version:** 1.0 (December 2026)
 
 > **Decision support only. The final diagnosis is always made by the dentist.**
