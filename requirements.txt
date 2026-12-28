@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+ultralytics
+pillow
+google-genai
+langgraph
+pydicom
+opencv-python
+segno

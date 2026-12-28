@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Dental Diagnostics Agent</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#0b1430">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dental AI">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="icon" href="/static/icon-192.png">
+<style>
+:root{
+  --bg:#060c18; --side:#081224; --card:#0d1830; --card2:#0a1428; --line:#1c2d4f;
+  --text:#e8eef9; --muted:#8c9cbb; --blue:#2f6bff; --blue2:#1e4fd6; --cyan:#37c8ff;
+  --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --purple:#a855f7;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1200px 600px at 60% -10%,#14244a55,transparent),var(--bg);
+  color:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:14px;overflow-x:hidden}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:18px}
+.brand{text-align:center;padding-bottom:6px}
+.brand .tooth{font-size:46px;filter:drop-shadow(0 0 14px #37c8ff88)}
+.brand h2{margin:6px 0 2px;font-size:20px;letter-spacing:.2px}
+.brand p{margin:0;color:var(--muted);font-size:12px}
+nav{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--text);
+  text-decoration:none;border:1px solid transparent;cursor:pointer}
+nav a:hover{background:#0f1d38}
+nav a.active{background:#0f2a5c;border-color:#2f6bff99}
+nav a.off{color:#5d6d8a;cursor:not-allowed}
+nav a .ic{width:18px;text-align:center;opacity:.9}
+main{padding:22px 28px 30px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.2px}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.user{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2f6bff,#37c8ff);display:flex;align-items:center;justify-content:center;font-weight:700}
+.user input{background:transparent;border:0;color:var(--text);font:inherit;font-weight:700;width:130px;outline:none}
+.user small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.steps{display:flex;align-items:center;flex-wrap:wrap;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 22px;margin-bottom:18px}
+.st{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--muted)}
+.st .c{width:30px;height:30px;border-radius:50%;border:2px solid #2a3d61;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.st.done{color:var(--text)} .st.done .c{background:var(--green);border-color:var(--green);color:#fff}
+.st.active{color:var(--text)} .st.active .c{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 4px #37c8ff22}
+.ln{flex:1;height:2px;background:#22345a;min-width:18px}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1.45fr);gap:18px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.card{background:linear-gradient(180deg,#0f1b34,#0b1529);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ch h3{margin:0;font-size:17px;display:flex;align-items:center;gap:10px}
+.ico{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:#12305f;color:var(--cyan);font-size:14px;flex:none}
+.drop{border:2px dashed #2f5a9a;border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;background:#0a1730;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--cyan);background:#0c1d3d}
+.drop .cloud{font-size:40px;color:var(--cyan)}
+.drop b{display:block;margin-top:8px;font-size:15px}
+.drop span{color:var(--muted);font-size:13px}
+.chip{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:999px;background:#0b2344;border:1px solid #20406e;color:#b9cbea;font-size:12px}
+.fname{margin-top:10px;color:var(--cyan);font-size:13px;word-break:break-all}
+label.lbl{display:block;color:var(--muted);font-size:13px;margin:16px 0 6px}
+select,input[type=range]{width:100%}
+select{background:#0a1730;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+.thr{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-size:13px}
+.thr b{color:var(--text);font-size:15px}
+input[type=range]{accent-color:var(--blue);margin-top:8px}
+.tg{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--text)}
+.tg input{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.small{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+.small.ok{color:#6ee7a0} .small.warn,.small .warn{color:#fcd34d}
+.btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;
+  background:linear-gradient(90deg,#1e6bff,#1ea6ff);box-shadow:0 8px 24px #1e6bff44}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#0b3a25;color:#6ee7a0;border:1px solid #1f6b47;display:inline-flex;gap:6px;align-items:center}
+.badge.mid{background:#3a2a08;color:#fcd34d;border-color:#7a5a17}
+.badge.low{background:#3a0f12;color:#fca5a5;border-color:#7a1f25}
+.badge.info{background:#0b2344;color:#9cc7ff;border-color:#20406e}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#05080f;border:1px solid var(--line)}
+.stage img{display:block;width:100%;height:auto}
+.stage .empty{min-height:340px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px}
+.box{position:absolute;border:2px solid var(--c,#ef4444);background:rgba(255,255,255,.06);background:color-mix(in srgb,var(--c,#ef4444) 16%,transparent);border-radius:3px;pointer-events:none}
+.box.seg{border-color:transparent;background:none}
+.mask{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mask polygon{fill:var(--c,#ef4444);fill-opacity:.38;stroke:var(--c,#ef4444);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.mask.acc{--c:#22c55e} .mask.mod{--c:#a855f7} .mask.rej{--c:#7b879f} .mask.rej polygon{fill-opacity:.15;stroke-dasharray:5 3}
+.box.acc{--c:#22c55e} .box.mod{--c:#a855f7} .box.rej{--c:#7b879f;border-style:dashed}
+.tag{position:absolute;left:-2px;top:-24px;background:var(--c,#ef4444);color:#fff;font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:13px;gap:10px;flex-wrap:wrap}
+.count{font-weight:700;color:var(--text)}
+.tabs{display:flex;gap:4px;background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1 1 auto;min-width:0;background:transparent;border:0;color:var(--muted);padding:9px 6px;border-radius:9px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--blue);color:#fff}
+.sum{background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:1.55;margin-bottom:10px}
+.fcard{background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.fh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.fcard p{margin:6px 0 0;line-height:1.5;font-size:13px;color:#cbd6ea}
+.fl{color:var(--muted);font-size:12px;margin-top:4px}
+.dnote{margin-top:6px;font-size:12.5px;color:#d8b4fe}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c,#ef4444);box-shadow:0 0 8px var(--c,#ef4444);flex:none}
+.dot.acc{--c:#22c55e} .dot.mod{--c:#a855f7} .dot.rej{--c:#7b879f;box-shadow:none}
+.sc{font-weight:800;color:#fca5a5}
+.muted{color:var(--muted);line-height:1.6}
+.recs{margin:0;padding-left:20px;line-height:1.7;color:#cbd6ea}
+.rv{background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.rvh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600}
+.rvh .pos{color:var(--muted);font-weight:400;font-size:12px}
+.rvb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#0d1830;color:var(--text);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.mini:disabled{opacity:.45;cursor:not-allowed}
+.mini.acc.sel{border-color:var(--green);background:#0b2a1b;color:#6ee7a0}
+.mini.mod.sel{border-color:#a855f7;background:#24103a;color:#d8b4fe}
+.mini.rej.sel{border-color:var(--red);background:#2a0f12;color:#fca5a5}
+.rnote{width:100%;margin-top:10px;background:#0d1830;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
+textarea{width:100%;min-height:120px;background:#0a1428;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical}
+.cnt{text-align:right;color:var(--muted);font-size:12px;margin-top:6px}
+.row{display:flex;gap:10px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
+.sbtn{padding:12px 20px;border-radius:12px;border:1px solid var(--line);background:#0a1428;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.sbtn.pri{background:linear-gradient(90deg,#1e6bff,#1ea6ff);border-color:transparent;color:#fff}
+.sbtn:disabled{opacity:.45;cursor:not-allowed}
+.hist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hc{background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px}
+.hc .d{color:var(--muted)}
+.hc .n{font-weight:700;margin:6px 0;word-break:break-all}
+.tag2{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-right:4px}
+.tag2.ok{background:#0b3a25;color:#6ee7a0} .tag2.warn{background:#2a1646;color:#d8b4fe} .tag2.bad{background:#3a0f12;color:#fca5a5} .tag2.gray{background:#1b2640;color:#b9c6e0}
+.disc{background:#0f1f3d;border:1px solid #2a4a80;border-radius:12px;padding:12px 14px;color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:12px}
+.toast{position:fixed;bottom:22px;right:22px;background:#0b3a25;border:1px solid #1f6b47;color:#bff5d4;padding:12px 16px;border-radius:12px;display:none;box-shadow:0 10px 30px #0008;max-width:80vw;z-index:10}
+.toast.show{display:block}
+.err{color:#fca5a5}
+@media (max-width:1100px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}.app{grid-template-columns:minmax(0,1fr)}aside{display:none}.hist{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 14px 26px}header h1{font-size:24px}}
+
+
+.view[hidden]{display:none!important}
+.inp{width:100%;background:#0a1730;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+.tblw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid #15243f;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .tag2{white-space:nowrap}
+.bar{height:6px;border-radius:4px;background:#15243f;margin-top:5px;min-width:60px}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1e6bff,#37c8ff)}
+.rec{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.rec img,.rec .ph{width:64px;height:52px;object-fit:cover;border-radius:8px;background:#05080f;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px}
+.rec .n{font-weight:700;word-break:break-all}
+.rec .d{color:var(--muted);font-size:12px;margin-top:3px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:13px}
+.kv b{color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.ronly{margin-top:10px;padding:8px 12px;border-radius:10px;background:#0b2344;border:1px solid #20406e;color:#9cc7ff;font-size:12.5px}
+@media (max-width:1100px){
+  .app{grid-template-rows:auto 1fr;min-height:0}
+  aside{display:block!important;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  aside .brand{display:none}
+  nav{flex-direction:row;overflow-x:auto;margin:0;gap:4px;scrollbar-width:none}
+  nav a{white-space:nowrap;padding:8px 12px;font-size:13px}
+  .rec{grid-template-columns:52px minmax(0,1fr)}
+  .rec .act{grid-column:1/-1}
+}
+@media print{#offBanner{display:none!important}}
+
+.prio{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.prio.p3{background:#3a0f12;color:#fca5a5;border:1px solid #7a1f25}
+.prio.p2{background:#3a2a08;color:#fcd34d;border:1px solid #7a5a17}
+.prio.p1{background:#0b2344;color:#9cc7ff;border:1px solid #20406e}
+.prio.p0{background:#1b2640;color:#b9c6e0}
+.triage{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;color:var(--muted)}
+.triage b{color:var(--text)}
+.pc{background:#0b2344;border:1px solid #20406e;color:#9cc7ff;border-radius:999px;padding:2px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-right:4px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:linear-gradient(180deg,#0f1b34,#0b1529);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi .v{font-size:28px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:12.5px}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#15243f;min-width:110px}
+.stack i{display:block;height:100%}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.flow div{background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:12px}
+.flow b{display:block;margin-bottom:4px;color:var(--cyan)}
+.flow span{color:#cbd6ea;font-size:12.5px;line-height:1.5}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 2fr auto;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@keyframes pulseDrop{0%,100%{box-shadow:0 0 0 0 #37c8ff00}50%{box-shadow:0 0 0 8px #37c8ff44}}
+.drop.pulse{animation:pulseDrop .9s ease-in-out 2}
+.tooth{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#0c2a2a;color:#7ee0d0;border:1px solid #1f5c55;margin-left:4px}
+
+#odonto{margin-top:14px}
+.odo{background:#0a1428;border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px}
+.odo h4{margin:0 0 2px;font-size:14px}
+.odo .sub{color:var(--muted);font-size:11.5px;margin-bottom:10px}
+.odo .jaw{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.odo .jaw+.jaw{margin-top:6px;padding-top:6px;border-top:1px dashed #2a3b5c}
+.odo .t{position:relative;border:1px solid #24365a;border-radius:7px;background:#0d1a33;color:#8fa3c5;font-size:10.5px;font-weight:700;text-align:center;padding:9px 0 4px;cursor:default;font-variant-numeric:tabular-nums}
+.odo .t:nth-child(8){margin-right:4px}
+.odo .t.on{color:#fff;cursor:pointer;border-color:var(--tc);background:color-mix(in srgb,var(--tc) 30%,#0d1a33)}
+.odo .t.on::before{content:"";position:absolute;left:50%;top:3px;width:8px;height:3px;margin-left:-4px;border-radius:2px;background:var(--tc)}
+.odo .t .n{position:absolute;right:2px;top:1px;font-size:8.5px;color:#fff;opacity:.85}
+.odo .side{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;margin-top:6px}
+.box.hl{outline:3px solid #fff;outline-offset:2px;z-index:5}
+@media (max-width:700px){.odo .t{font-size:9px;padding:8px 0 3px}}
+
+#zoomer{position:fixed;inset:0;z-index:100;background:#03070f;display:flex;flex-direction:column}
+#zoomer[hidden]{display:none}
+.zbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.zbar .zsp{flex:1}
+.zbar .sbtn{padding:7px 12px}
+#zPct{min-width:48px;text-align:center;color:var(--muted)}
+.zwrap{flex:1;overflow:auto;cursor:grab;touch-action:none;display:flex}
+.zwrap.drag{cursor:grabbing}
+.zwrap img{margin:auto;max-width:none;flex:none;height:auto;user-select:none;display:block}
+.zhint{color:var(--muted);font-size:12px;text-align:center;padding:6px}
+.zoomf{background:none;border:0;cursor:pointer;font-size:14px;padding:0 4px;opacity:.8}
+.zoomf:hover{opacity:1}
+
+#psModal{position:fixed;inset:0;z-index:100;background:rgba(3,7,15,.85);display:flex;align-items:center;justify-content:center;padding:16px}
+#psModal[hidden]{display:none}
+.psbox{background:#0d1830;border:1px solid var(--line);border-radius:16px;width:min(680px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+#psBody{padding:18px 22px;overflow:auto;font:16px/1.9 "Segoe UI",Tahoma,Arial,sans-serif;color:#e6edf8}
+#psBody h3{margin:0 0 8px;font-size:20px}
+#psBody ul{margin:8px 0;padding-right:20px;padding-left:0}
+#psBody .warn{background:#3a2a08;border:1px solid #7a5a17;color:#fcd34d;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+#psBody .foot{color:var(--muted);font-size:13px;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+
+.cmpbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#0b2344;border:1px solid #20406e;border-radius:12px;padding:8px 12px;margin-bottom:12px;color:#cfe0ff;font-size:13px}
+.cmpbar[hidden]{display:none}
+.cmpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:800px){.cmpgrid{grid-template-columns:1fr}}
+.cmpbar span{flex:1}
+.cmpchk{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:12.5px;margin-right:10px;cursor:pointer}
+.rec .act{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.cmpimg{position:relative;border-radius:12px;overflow:hidden;background:#05080f;border:1px solid var(--line)}
+.cmpimg img{display:block;width:100%;height:auto}
+.cmpimg .cb{position:absolute;border:2px solid var(--bc);border-radius:3px;background:color-mix(in srgb,var(--bc) 18%,transparent)}
+.cmpimg .cb span{position:absolute;left:-2px;top:-17px;background:var(--bc);color:#fff;font-size:10px;font-weight:700;padding:1px 4px;border-radius:3px;white-space:nowrap}
+.chg{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.chg.new{background:#3a0f12;color:#fca5a5}.chg.res{background:#0f2e1c;color:#86efac}.chg.same{background:#1b2640;color:#b9c6e0}.chg.chd{background:#3a2a08;color:#fcd34d}
+
+#heatImg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.8}
+#heatImg[hidden]{display:none!important}
+#heatBtn.on{background:#3a1d08;border-color:#c2410c;color:#fdba74}
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;color:#111;background:#fff;font:12.5px/1.5 Arial,Helvetica,sans-serif}
+  #printArea h1{font-size:20px;margin:0 0 2px;color:#0b3d91}
+  #printArea h2{font-size:14px;margin:16px 0 6px;color:#0b3d91;border-bottom:1px solid #c8d3ea;padding-bottom:3px}
+  #printArea .sub{color:#555;margin-bottom:10px}
+  #printArea table{border-collapse:collapse;width:100%}
+  #printArea td{padding:3px 6px;border:1px solid #d5dcec;vertical-align:top}
+  #printArea td:first-child{width:32%;background:#f3f6fc;font-weight:700}
+  #printArea img{max-width:100%;max-height:120mm;display:block;margin:8px auto;border:1px solid #bbb}
+  #printArea .f{border:1px solid #d5dcec;border-radius:6px;padding:6px 9px;margin:6px 0;break-inside:avoid}
+  #printArea .f b{font-size:13px}
+  #printArea .st{float:right;font-weight:700}
+  #printArea .dn{color:#6b21a8}
+  #printArea .disc{margin-top:18px;padding:8px 10px;border:1px solid #999;font-size:11px;color:#333}
+  #printArea ul{margin:4px 0 4px 18px;padding:0}
+  #printArea[dir="rtl"]{font:15px/1.9 Tahoma,Arial,sans-serif}
+  #printArea[dir="rtl"] ul{margin:6px 18px 6px 0}
+  #printArea .podo{border:1px solid #c8d3ea;border-radius:6px;padding:6px 8px;break-inside:avoid;background:#fff}
+  #printArea .pjaw{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:3px 0}
+  #printArea .pt{border:1px solid #b8c4dd;border-radius:4px;text-align:center;font-size:10px;padding:3px 0;color:#555}
+  #printArea .pt.on{color:#000;font-weight:700;border-width:2px}
+
+}
+
+#offBanner{display:none;position:sticky;top:0;z-index:50;background:#7f1d1d;color:#fff;padding:10px 16px;text-align:center;font-weight:700;font-size:14px;border-bottom:2px solid #ef4444}
+@media print{#offBanner{display:none!important}}
+</style>
+</head>
+<body>
+<div id="offBanner" role="alert">Server not running. Turn on the computer that runs the app and make sure this device is on the same network (Wi-Fi or hotspot).</div>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="tooth">🦷</div>
+      <h2>DentalVision AI</h2>
+      <p>AI-Powered Dental Diagnostics</p>
+    </div>
+    <nav>
+      <a class="active" href="#" id="nav-dash" data-view="dash"><span class="ic">⌂</span>Dashboard</a>
+      <a href="#" id="nav-new"><span class="ic">⊕</span>New Analysis</a>
+      <a href="#" id="nav-records" data-view="records"><span class="ic">👥</span>Patient Records</a>
+      <a href="#" id="nav-reports" data-view="reports"><span class="ic">📄</span>Reports</a>
+      <a href="#" id="nav-data" data-view="data"><span class="ic">◈</span>Dataset &amp; Training</a>
+      <a href="#" id="nav-settings" data-view="settings"><span class="ic">⚙</span>Settings</a>
+      <a href="#" id="nav-phone"><span class="ic">📱</span>Open on phone</a>
+      <a href="#" id="nav-install"><span class="ic">⬇</span>Install app</a>
+      <a href="#" id="nav-about" data-view="about"><span class="ic">ⓘ</span>About</a>
+    </nav>
+  </aside>
+
+  <main>
+   <div id="view-dash">
+    <header>
+      <div>
+        <h1>AI Dental Diagnostics Agent</h1>
+        <p>Analyze dental X-rays and intraoral photos, review each finding, and record the dentist's decision.</p>
+      </div>
+      <div class="user">
+        <div class="avatar" id="avatar">D</div>
+        <div>
+          <input id="dentistName" value="Dentist" maxlength="40" title="Dentist name">
+          <small>Dentist</small>
+        </div>
+      </div>
+    </header>
+
+    <div class="steps" id="steps"></div>
+
+    <div class="grid3">
+      <section class="card">
+        <div class="ch"><h3><span class="ico">⊕</span>Upload Dental Image</h3></div>
+        <div class="drop" id="drop">
+          <div class="cloud">☁</div>
+          <b>Drag &amp; Drop an Image</b>
+          <span>or click to browse</span><br>
+          <div class="chip">JPG, PNG, DICOM</div>
+          <div class="fname" id="fname"></div>
+        </div>
+        <input type="file" id="file" accept="image/png,image/jpeg,.dcm,.dicom,application/dicom" hidden>
+        <label class="lbl" for="pcode">Patient code (optional, no names)</label>
+        <input id="pcode" class="inp" maxlength="30" placeholder="e.g. P-0012" autocomplete="off">
+        <label class="lbl" for="itype">Image Type</label>
+        <select id="itype"><option value="auto">Auto-detect</option><option value="bitewing">Bitewing X-ray</option><option value="periapical">Periapical X-ray</option><option value="panoramic">Panoramic X-ray</option><option value="photo">Intraoral photo</option></select>
+        <div class="thr"><span>Confidence threshold</span><b id="thrVal">0.25</b></div>
+        <input type="range" id="thr" min="1" max="100" value="25">
+        <label class="tg"><input type="checkbox" id="clahe"> Enhance contrast (CLAHE)</label>
+        <label class="tg"><input type="checkbox" id="sendImg" checked> Send image and crops to Gemini</label>
+        <div class="small" id="llmStatus">Checking the report service...</div>
+        <div class="small" id="modelStatus"></div>
+        <button class="btn" id="run" disabled>▶&nbsp; Run AI Analysis</button>
+      </section>
+
+      <section class="card">
+        <div class="ch">
+          <h3><span class="ico">AI</span>AI Analysis Result</h3>
+          <span class="badge" id="conf" style="display:none"></span>
+        </div>
+        <div class="stage" id="stage">
+          <div class="empty" id="empty">Upload an X-ray or intraoral photo and press Run AI Analysis.</div>
+          <div id="imgWrap" style="position:relative;display:none">
+            <img id="img" alt="Uploaded dental image">
+            <img id="heatImg" alt="" hidden>
+            <div id="overlay"></div>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="small" id="detInfo"></div>
+        <div class="toolbar">
+          <label class="tg" style="margin:0"><input type="checkbox" id="showBoxes" checked> Show Detections</label>
+          <button class="sbtn" id="heatBtn" disabled style="padding:6px 12px" title="Show where the detection model focused">🔥 Heatmap</button>
+          <button class="sbtn" id="zoomBtn" disabled style="padding:6px 12px">🔍 Zoom</button>
+          <span>Suspected areas shown: <span class="count" id="count">0</span></span>
+        </div>
+        <div id="odonto"></div>
+      </section>
+
+      <section class="card">
+        <div class="ch">
+          <h3><span class="ico">📄</span>AI Diagnostic Report</h3>
+          <span class="badge info" id="rsrc" style="display:none"></span>
+        </div>
+        <div class="tabs">
+          <button class="on" data-tab="findings">Findings</button>
+          <button data-tab="explanation">Explanation</button>
+          <button data-tab="recommendations">Recommendations</button>
+        </div>
+        <div id="tabBody"></div>
+        <div class="row" style="justify-content:flex-start;margin-top:10px">
+          <button class="sbtn" id="regen" style="display:none;padding:8px 14px;font-size:13px">↻ Regenerate report</button>
+        </div>
+        <div class="disc">The report is drafted by an AI language model from the detections. It may contain mistakes. The dentist reviews every finding. When "Send image" is on, the image and crops are sent to Google Gemini: use anonymized or public images only.</div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="ch"><h3><span class="ico">👤</span>Dentist Review (Human-in-the-Loop)</h3></div>
+        <div id="reviewList"><p class="muted">Run the analysis to review the findings.</p></div>
+        <div class="small" id="hint"></div>
+        <div class="row">
+          <button class="sbtn" id="acceptAll" disabled>Accept all</button>
+          <button class="sbtn" id="revise" disabled>↻ Update report with my review</button>
+          <button class="sbtn pri" id="save" disabled>Save Decision</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="ch"><h3>Clinical Notes</h3></div>
+        <textarea id="notes" maxlength="500" placeholder="Write your clinical notes here..." disabled></textarea>
+        <div class="cnt"><span id="ncount">0</span> / 500</div>
+        <div class="small" id="alStatus"></div>
+      </section>
+    </div>
+
+    <div class="grid2" style="grid-template-columns:minmax(0,1fr)">
+      <section class="card">
+        <div class="ch">
+          <h3>Recent Analyses</h3>
+          <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn pri" id="pdf" disabled>⬇ Export PDF</button><button class="sbtn" id="psum" disabled title="A short explanation in Arabic for the patient">🗣 Patient summary (Arabic)</button><button class="sbtn" id="dl" disabled>⬇ Download (TXT)</button></span>
+        </div>
+        <div class="hist" id="hist"></div>
+      </section>
+    </div>
+   </div>
+
+   <div id="view-records" class="view" hidden>
+    <header><div><h1>Patient Records</h1><p>Every analysis saved with "Save Decision". Open one to see its image, findings, the dentist's review and to export the PDF again.</p></div></header>
+    <section class="card">
+      <div class="ch"><h3><span class="ico">👥</span>Saved analyses</h3>
+        <input id="recSearch" class="inp" placeholder="Search by patient code, image or dentist" style="max-width:280px"></div>
+      <div class="cmpbar" id="cmpBar" hidden><span id="cmpTxt"></span><button class="sbtn pri" id="cmpGo" disabled>Compare selected</button><button class="sbtn" id="cmpClear">Clear</button></div>
+      <div id="recList"><p class="muted">Loading...</p></div>
+    </section>
+   </div>
+
+   <div id="view-data" class="view" hidden>
+    <header><div><h1>Dataset &amp; Training</h1><p>The detection models behind the agent, the public data they were trained on, and the results measured on held-out images.</p></div></header>
+    <section class="card" style="margin-bottom:18px">
+      <div class="ch"><h3><span class="ico">◈</span>Detection models (YOLOv8)</h3><span class="small" id="dataLoaded"></span></div>
+      <div class="tblw"><table class="tbl" id="modelTbl"></table></div>
+      <div class="small">P = precision, R = recall, mAP50 = mean average precision at IoU 0.5 (higher is better, 1.0 is perfect). Module A = X-rays, Module B = intraoral photos.</div>
+    </section>
+    <section class="card" style="margin-bottom:18px">
+      <div class="ch"><h3><span class="ico">✦</span>Segmentation and LLM checks</h3></div>
+      <div class="tblw"><table class="tbl" id="extraTbl"></table></div>
+    </section>
+    <section class="card">
+      <div class="ch"><h3><span class="ico">↻</span>Active learning dataset</h3><span class="small" id="alCount"></span></div>
+      <p class="muted" style="margin-top:0">Findings the dentist rejected or modified are saved with their image in the <b>active_learning</b> folder as high-priority training targets for the next model version.</p>
+      <div class="tblw"><table class="tbl" id="alTbl"></table></div>
+    </section>
+   </div>
+
+   <div id="view-compare" class="view" hidden>
+    <header><div><h1>Compare two analyses</h1><p id="cmpSub">Before and after, side by side.</p></div>
+      <button class="sbtn" id="cmpBack">← Back to Patient Records</button></header>
+    <div class="cmpgrid" id="cmpImgs"></div>
+    <section class="card" style="margin-top:18px">
+      <div class="ch"><h3><span class="ico">⇄</span>What changed</h3><span class="small" id="cmpCount" style="margin:0"></span></div>
+      <div class="tblw"><table class="tbl" id="cmpTbl"></table></div>
+      <div class="small">Rejected findings are left out. Changes come from the AI findings and the dentist's review of each image, not from a measurement; the dentist confirms them.</div>
+    </section>
+   </div>
+
+   <div id="view-settings" class="view" hidden>
+    <header><div><h1>Settings</h1><p>Saved on this device only. They are used every time the app opens here.</p></div></header>
+    <div class="grid2">
+      <section class="card">
+        <div class="ch"><h3><span class="ico">⚙</span>Analysis defaults</h3></div>
+        <label class="lbl" for="setName">Dentist name</label>
+        <input id="setName" class="inp" maxlength="40">
+        <label class="lbl" for="setType">Default image type</label>
+        <select id="setType"><option value="auto">Auto-detect</option><option value="bitewing">Bitewing X-ray</option><option value="periapical">Periapical X-ray</option><option value="panoramic">Panoramic X-ray</option><option value="photo">Intraoral photo</option></select>
+        <div class="thr"><span>Default confidence threshold</span><b id="setThrVal">0.25</b></div>
+        <input type="range" id="setThr" min="1" max="100" value="25">
+        <label class="tg"><input type="checkbox" id="setClahe"> Enhance contrast (CLAHE) by default</label>
+        <label class="tg"><input type="checkbox" id="setSend"> Send image and crops to Gemini by default</label>
+        <div class="row"><button class="sbtn" id="setReset">Reset to defaults</button><button class="sbtn pri" id="setSave">Save settings</button></div>
+      </section>
+      <section class="card">
+        <div class="ch"><h3><span class="ico">ⓘ</span>System</h3></div>
+        <div id="sysInfo" class="muted">Loading...</div>
+        <div class="disc">Decision support only. Use anonymised or public images when "Send image and crops to Gemini" is on.</div>
+      </section>
+    </div>
+   </div>
+
+   <div id="view-reports" class="view" hidden>
+    <header><div><h1>Reports</h1><p>How the dentist reviewed the AI findings across all saved analyses. A high acceptance rate means the dentist usually agreed with the model.</p></div></header>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <section class="card">
+        <div class="ch"><h3><span class="ico">✓</span>Dentist agreement by finding type</h3></div>
+        <div class="tblw"><table class="tbl" id="labelTbl"></table></div>
+        <div class="small" id="labelNote"></div>
+      </section>
+      <section class="card">
+        <div class="ch"><h3><span class="ico">▦</span>Image types</h3></div>
+        <div id="typeList"></div>
+        <div class="ch" style="margin-top:18px"><h3><span class="ico">📅</span>Analyses per day</h3></div>
+        <div id="dayChart"></div>
+      </section>
+    </div>
+   </div>
+
+   <div id="view-about" class="view" hidden>
+    <header><div><h1>About DentalVision AI</h1><p>An AI diagnostics agent for dentistry, built as a clinical decision support system for licensed dentists.</p></div></header>
+    <section class="card" style="margin-bottom:18px">
+      <div class="ch"><h3><span class="ico">⇢</span>How an analysis runs</h3></div>
+      <div class="flow">
+        <div><b>1. Upload</b><span>X-ray or intraoral photo (JPG, PNG, DICOM). DICOM is converted to PNG; CLAHE is optional.</span></div>
+        <div><b>2. Image routing</b><span>The agent identifies the modality and sends the image to the right module.</span></div>
+        <div><b>3. Detection</b><span>YOLOv8 modules return boxes and confidence scores.</span></div>
+        <div><b>4. Segmentation</b><span>A fine-tuned SAM 2 outlines each flagged area as a coloured mask.</span></div>
+        <div><b>5. Reasoning</b><span>The full image, the crops and a strict system prompt go to Gemini, which drafts a structured review.</span></div>
+        <div><b>6. Dentist review</b><span>Accept, Modify or Reject each finding; the report is rewritten from the dentist's input.</span></div>
+        <div><b>7. Active learning</b><span>Rejected and modified findings are saved as training targets for the next model version.</span></div>
+      </div>
+    </section>
+    <section class="card" style="margin-bottom:18px">
+      <div class="ch"><h3><span class="ico">▶</span>How to use it</h3></div>
+      <div class="flow">
+        <div><b>1. Upload</b><span>Drop an X-ray or intraoral photo, add an anonymous patient code (optional) and choose the image type or leave Auto-detect.</span></div>
+        <div><b>2. Run AI Analysis</b><span>Coloured masks appear on the image and the AI report is drafted in the right panel.</span></div>
+        <div><b>3. Review</b><span>Accept, Modify or Reject every finding. Press "Update report with my review" to rewrite the report.</span></div>
+        <div><b>4. Save and export</b><span>Press Save Decision, then Export PDF. The analysis appears in Patient Records.</span></div>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="card">
+        <div class="ch"><h3><span class="ico">A</span>Module A: X-rays</h3></div>
+        <ul class="recs"><li>Caries (interproximal radiolucency) in bitewing, periapical and panoramic X-rays</li><li>Bone loss (periodontal disease)</li><li>Impacted third molars (wisdom teeth)</li><li>Periapical lesions</li></ul>
+        <div class="ch" style="margin-top:16px"><h3><span class="ico">B</span>Module B: intraoral photos</h3></div>
+        <ul class="recs"><li>Microfractures (cracks)</li><li>Bruxism wear</li><li>Marginal gaps around fillings and crowns (LLM check on located restorations, low certainty)</li></ul>
+      </section>
+      <section class="card">
+        <div class="ch"><h3><span class="ico">ⓘ</span>Project</h3></div>
+        <div class="kv">
+          <span>Annotating dentist</span><b>Dr. Mohammad Shboul</b>
+          <span>Developed by</span><b>Lama Ahmad Shboul</b>
+          <span>Public data</span><b>DENTEX, AlphaDent, Zenodo Dental Crack Dataset, Mendeley periapical database, Roboflow dental-caries and bone-loss sets</b>
+          <span>Version</span><b>1.0, December 2026</b>
+        </div>
+        <div class="disc">Decision support only. The models can miss findings or flag healthy areas. The final diagnosis and every decision belong to the licensed dentist.</div>
+      </section>
+    </div>
+    <div class="grid2">
+      <section class="card">
+        <div class="ch"><h3><span class="ico">🔒</span>Privacy and data</h3></div>
+        <ul class="recs">
+          <li><b>Sent to Google Gemini:</b> the image, the crops of flagged areas and (for photos) the crops of fillings and crowns, only when "Send image and crops to Gemini" is on. With it off, only the list of detections (labels, scores, positions) is sent and the marginal gap check is skipped.</li>
+          <li><b>Stored on this computer only:</b> saved analyses in the <b>records</b> folder, the decision log (decisions_v3.csv) and the <b>active_learning</b> folder.</li>
+          <li><b>No patient names:</b> records use an anonymous patient code (letters and digits only).</li>
+          <li>Use anonymised or public images when Gemini is on.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <div class="ch"><h3><span class="ico">⚠</span>Limitations</h3></div>
+        <ul class="recs">
+          <li>The marginal gap check is weak (precision 0.20, recall 0.17 on 142 labelled photos), so it is shown with low certainty.</li>
+          <li>The microfracture model is moderate (mAP50 0.44) and periapical lesions are the hardest class (mAP50 0.37).</li>
+          <li>Analysis runs on the computer's processor (no GPU), so it can take some seconds, longer for photos with many restorations.</li>
+          <li>The AI report needs an internet connection; without it a fixed template is used. The phone must be on the same network as the computer.</li>
+          <li>Models were trained on public datasets and may perform differently on images from other machines or clinics.</li>
+        </ul>
+      </section>
+    </div>
+    <section class="card">
+      <div class="ch"><h3><span class="ico">⚙</span>Technology</h3></div>
+      <div class="kv">
+        <span>Detection</span><b>YOLOv8 (Ultralytics), 7 specialised models</b>
+        <span>Segmentation</span><b>SAM 2.1 tiny, fine-tuned on DENTEX</b>
+        <span>Language model</span><b>Google Gemini (multimodal), structured JSON report</b>
+        <span>Orchestration</span><b>LangGraph (LangChain)</b>
+        <span>Server</span><b>Python, FastAPI, Uvicorn</b>
+        <span>Interface</span><b>Installable web app (PWA) for computer and phone</b>
+        <span>Preprocessing</span><b>DICOM to PNG (pydicom), CLAHE (OpenCV)</b>
+      </div>
+    </section>
+   </div>
+  </main>
+</div>
+<div id="zoomer" role="dialog" aria-label="Zoomed image" hidden>
+  <div class="zbar"><b id="zTitle">Zoom</b><span class="zsp"></span>
+    <button class="sbtn" id="zOut" title="Zoom out">−</button><span id="zPct" class="num">100%</span><button class="sbtn" id="zIn" title="Zoom in">+</button>
+    <button class="sbtn" id="zFit">Fit</button><button class="sbtn pri" id="zClose">Close ✕</button></div>
+  <div class="zwrap" id="zWrap"><img id="zimg" alt="Zoomed dental image" draggable="false"></div>
+  <div class="zhint">Drag to move · mouse wheel or + / − to zoom · Esc to close</div>
+</div>
+<div id="psModal" role="dialog" aria-label="Patient summary in Arabic" hidden>
+  <div class="psbox">
+    <div class="zbar"><b>Patient summary (Arabic)</b><span class="zsp"></span><span class="small" id="psSrc" style="margin:0"></span>
+      <button class="sbtn" id="psCopy">Copy</button><button class="sbtn" id="psPrint">Print</button><button class="sbtn pri" id="psClose">Close ✕</button></div>
+    <div id="psBody" dir="rtl" lang="ar"></div>
+  </div>
+</div>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+<dialog id="phoneDlg" style="border:1px solid #2f6bff99;border-radius:16px;background:#0b1430;color:#e8eefc;max-width:360px;padding:22px;text-align:center">
+  <h3 style="margin:0 0 6px">Open on your phone</h3>
+  <p style="margin:0 0 12px;color:#9fb0d0;font-size:14px">Same Wi-Fi as this computer. Scan with the phone camera.</p>
+  <div id="phoneQr" style="background:#fff;border-radius:12px;padding:8px;min-height:120px"></div>
+  <p id="phoneUrl" style="word-break:break-all;margin:12px 0 0;font-size:15px"></p>
+  <p style="margin:10px 0 0;color:#9fb0d0;font-size:13px">Then use the browser menu: <b>Install app</b> or <b>Add to Home screen</b>.</p>
+  <button id="phoneClose" style="margin-top:14px;padding:8px 18px;border-radius:10px;border:0;background:#2f6bff;color:#fff;cursor:pointer">Close</button>
+</dialog>
+
+<script>
+const S = { file:null, url:null, analysisId:null, boxes:[], threshold:0.25, analysed:false,
+  decisions:{}, report:null, reportSource:"", llmError:"", reportBusy:false, reviseBusy:false,
+  dirty:false, saved:false, tab:"findings", status:null, imageTitle:"", models:[], notes:[] };
+const $ = (id) => document.getElementById(id);
+const JSON_HEADERS = {"Content-Type":"application/json"};
+const CLS = {Accept:"acc", Modify:"mod", Reject:"rej"};
+const CLASS_COLORS = {"Caries":"#ef4444","Deep Caries":"#ec4899","Impacted":"#38bdf8","Periapical Lesion":"#14b8a6","Bone loss":"#f59e0b","Restoration":"#94a3b8","Microfracture":"#a3e635","Bruxism wear":"#a855f7","Marginal gap":"#f97316"};
+const STATUS_TAG = {confirmed:["ok","Confirmed"], modified:["warn","Modified"], pending:["gray","Pending review"]};
+
+// ---------------- Patient code + triage (review order by finding type) ----------------
+function patientCode(){ return S.record ? (S.record.patient_code || "") : ($("pcode").value || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 30); }
+$("pcode").addEventListener("input", e => { const v = e.target.value.replace(/[^A-Za-z0-9_.-]/g, ""); if(v !== e.target.value) e.target.value = v; });
+function toothTxt(b){ return b && b.teeth && b.teeth.length ? (b.teeth.length > 1 ? "Teeth " : "Tooth ") + b.teeth.join(", ") : ""; }
+function toothTag(b){ const t = toothTxt(b); return t ? `<span class="tooth" title="FDI number from the tooth numbering model">🦷 ${esc(t)}</span>` : ""; }
+// 3 = review first, 2 = medium, 1 = low, 0 = context (existing restoration). By finding type, not a diagnosis.
+const PRIORITY = {"Periapical Lesion":3, "Deep Caries":3, "Caries":2, "Bone loss":2, "Impacted":2, "Microfracture":2, "Marginal gap":1, "Bruxism wear":1, "Restoration":0};
+const PRIO_TXT = {3:"review first", 2:"medium priority", 1:"low priority", 0:"context only"};
+function prioOf(label){ return PRIORITY[label] != null ? PRIORITY[label] : 2; }
+function prioTag(label){ const p = prioOf(label); return `<span class="prio p${p}" title="Review order by finding type, not a diagnosis">${PRIO_TXT[p]}</span>`; }
+function byPriority(list, labelOf, confOf){ return [...list].sort((a, b) => (prioOf(labelOf(b)) - prioOf(labelOf(a))) || ((confOf(b) || 0) - (confOf(a) || 0))); }
+function triageCounts(){ const c = {3:0, 2:0, 1:0, 0:0}; S.boxes.filter(b => decOf(b.id) !== "Reject").forEach(b => c[prioOf(b.label)]++); return c; }
+function triageText(){
+  const c = triageCounts(), parts = [];
+  if(c[3]) parts.push(c[3] + " to review first"); if(c[2]) parts.push(c[2] + " medium"); if(c[1]) parts.push(c[1] + " low"); if(c[0]) parts.push(c[0] + " context");
+  return (parts.join(", ") || "no open findings") + " (ordered by finding type, not a diagnosis)";
+}
+function triageBanner(){
+  const c = triageCounts();
+  return `<div class="triage">${c[3] ? `<span class="prio p3">⚠ ${c[3]} to review first</span>` : `<span class="prio p0">No high-priority finding types</span>`}
+    ${c[2] ? `<span class="prio p2">${c[2]} medium</span>` : ""}${c[1] ? `<span class="prio p1">${c[1]} low</span>` : ""}${c[0] ? `<span class="prio p0">${c[0]} context</span>` : ""}
+    <span>Ordered by finding type, then confidence.</span></div>`;
+}
+
+// ---------------- Tooth chart (odontogram, FDI) ----------------
+const UPPER = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28], LOWER = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+function teethMap(){
+  const m = {};
+  S.boxes.filter(b => b.teeth && b.teeth.length && decOf(b.id) !== "Reject").forEach(b => b.teeth.forEach(t => { (m[t] = m[t] || []).push(b); }));
+  Object.values(m).forEach(l => l.sort((a, b) => (prioOf(b.label) - prioOf(a.label)) || (b.conf - a.conf)));
+  return m;
+}
+function renderOdonto(){
+  const el = $("odonto"); if(!el) return;
+  const m = teethMap();
+  if(!Object.keys(m).length){ el.innerHTML = ""; return; }
+  const cell = t => { const l = m[t];
+    if(!l) return `<div class="t">${t}</div>`;
+    const tip = l.map(b => `#${b.id} ${b.label} ${b.conf.toFixed(2)}`).join("\n");
+    return `<div class="t on" style="--tc:${colorOf(l[0].label)}" data-tooth="${t}" title="Tooth ${t}\n${esc(tip)}">${t}${l.length > 1 ? `<span class="n">${l.length}</span>` : ""}</div>`; };
+  el.innerHTML = `<div class="odo"><h4>Tooth chart (FDI)</h4>
+    <div class="sub">${Object.keys(m).length} teeth with open findings. Click a tooth to find its areas on the image. Rejected findings are left out.</div>
+    <div class="jaw">${UPPER.map(cell).join("")}</div><div class="jaw">${LOWER.map(cell).join("")}</div>
+    <div class="side"><span>Patient's right</span><span>Upper jaw above, lower jaw below</span><span>Patient's left</span></div></div>`;
+}
+$("odonto").addEventListener("click", e => {
+  const t = e.target.closest("[data-tooth]"); if(!t) return;
+  const ids = (teethMap()[t.dataset.tooth] || []).map(b => String(b.id));
+  document.querySelectorAll(".box").forEach(x => x.classList.toggle("hl", ids.includes(x.dataset.bid)));
+  setTimeout(() => document.querySelectorAll(".box.hl").forEach(x => x.classList.remove("hl")), 2500);
+  const first = document.querySelector(`.box[data-bid="${ids[0]}"]`); if(first) first.scrollIntoView({block:"nearest", behavior:"smooth"});
+});
+function odontoPrint(){
+  const m = teethMap(); if(!Object.keys(m).length) return "";
+  const c = t => m[t] ? `<div class="pt on" style="border-color:${colorOf(m[t][0].label)};background:${colorOf(m[t][0].label)}33">${t}</div>` : `<div class="pt">${t}</div>`;
+  const list = Object.keys(m).sort((a, b) => a - b).map(t => `${t}: ${m[t].map(b => b.label).join(", ")}`).join(" · ");
+  return `<h2>Tooth chart (FDI, as numbered by the model)</h2><div class="podo"><div class="pjaw">${UPPER.map(c).join("")}</div><div class="pjaw">${LOWER.map(c).join("")}</div>
+    <div class="sub" style="margin:4px 0 0">Patient's right on the left. ${esc(list)}</div></div>`;
+}
+
+
+// ---------------- Zoom viewer ----------------
+const Z = {scale:1, base:1};
+function zApply(cx, cy){
+  const im = $("zimg"), w = $("zWrap"); if(!im.naturalWidth) return;
+  const fx = cx != null ? cx : (w.scrollLeft + w.clientWidth / 2) / Math.max(1, im.width);
+  const fy = cy != null ? cy : (w.scrollTop + w.clientHeight / 2) / Math.max(1, im.height);
+  im.style.width = Math.round(im.naturalWidth * Z.base * Z.scale) + "px";
+  $("zPct").textContent = Math.round(Z.scale * 100) + "%";
+  w.scrollLeft = fx * im.width - w.clientWidth / 2; w.scrollTop = fy * im.height - w.clientHeight / 2;
+}
+function openZoom(focusId){
+  if(!S.url) return;
+  const show = $("showBoxes").checked, src = show ? snapshotImage() : "";
+  const im = $("zimg"), b = focusId ? boxById(focusId) : null;
+  $("zTitle").textContent = b ? `#${b.id} ${b.label}${toothTxt(b) ? " · " + toothTxt(b) : ""}` : fileName();
+  $("zoomer").hidden = false; document.body.style.overflow = "hidden";
+  im.onload = () => {
+    const w = $("zWrap");
+    Z.base = Math.min(w.clientWidth / im.naturalWidth, (w.clientHeight - 4) / im.naturalHeight);
+    Z.scale = b ? 2.5 : 1;
+    zApply(b ? (b.x + b.w / 2) / 100 : .5, b ? (b.y + b.h / 2) / 100 : .5);
+  };
+  im.src = src || S.url;
+}
+function closeZoom(){ $("zoomer").hidden = true; document.body.style.overflow = ""; }
+function zStep(f){ Z.scale = Math.min(8, Math.max(1, Z.scale * f)); zApply(); }
+$("zoomBtn").addEventListener("click", () => openZoom());
+$("zIn").addEventListener("click", () => zStep(1.5));
+$("zOut").addEventListener("click", () => zStep(1 / 1.5));
+$("zFit").addEventListener("click", () => { Z.scale = 1; zApply(.5, .5); });
+$("zClose").addEventListener("click", closeZoom);
+document.addEventListener("keydown", e => { if(!$("zoomer").hidden){ if(e.key === "Escape") closeZoom(); if(e.key === "+" || e.key === "=") zStep(1.5); if(e.key === "-") zStep(1 / 1.5); } });
+$("zWrap").addEventListener("wheel", e => {
+  e.preventDefault(); const im = $("zimg"), r = im.getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  Z.scale = Math.min(8, Math.max(1, Z.scale * (e.deltaY < 0 ? 1.25 : 0.8)));
+  const w = $("zWrap"), ox = e.clientX - w.getBoundingClientRect().left, oy = e.clientY - w.getBoundingClientRect().top;
+  im.style.width = Math.round(im.naturalWidth * Z.base * Z.scale) + "px"; $("zPct").textContent = Math.round(Z.scale * 100) + "%";
+  w.scrollLeft = fx * im.width - ox; w.scrollTop = fy * im.height - oy;
+}, {passive:false});
+(() => { const w = $("zWrap"); let d = null;
+  w.addEventListener("pointerdown", e => { d = {x:e.clientX, y:e.clientY, l:w.scrollLeft, t:w.scrollTop}; w.classList.add("drag"); w.setPointerCapture(e.pointerId); });
+  w.addEventListener("pointermove", e => { if(!d) return; w.scrollLeft = d.l - (e.clientX - d.x); w.scrollTop = d.t - (e.clientY - d.y); });
+  ["pointerup","pointercancel"].forEach(ev => w.addEventListener(ev, () => { d = null; w.classList.remove("drag"); }));
+})();
+$("stage").addEventListener("dblclick", () => openZoom());
+document.addEventListener("click", e => { const z = e.target.closest("[data-zoom]"); if(z){ e.preventDefault(); openZoom(Number(z.dataset.zoom)); } });
+
+
+// ---------------- Patient summary (Arabic) ----------------
+let _ps = null;
+function psHtml(sm, pending){
+  return `<h3>${esc(sm.title)}</h3>${pending ? `<div class="warn">بعض الملاحظات لم يراجعها الطبيب بعد.</div>` : ""}
+    <p>${esc(sm.intro)}</p>${(sm.points || []).length ? `<ul>${sm.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <p>${esc(sm.closing)}</p>
+    <div class="foot">${pending ? "هذا الملخص كُتب بمساعدة الذكاء الاصطناعي، ويجب أن يراجعه طبيب الأسنان." : "هذا الملخص كُتب بمساعدة الذكاء الاصطناعي وراجعه طبيب الأسنان."} التشخيص النهائي والقرار للطبيب.${patientCode() ? " · رمز المريض: " + esc(patientCode()) : ""} · ${esc(new Date().toLocaleDateString("ar-JO"))}</div>`;
+}
+async function openPatientSummary(){
+  if(!S.analysed) return;
+  const boxes = S.boxes.map(b => ({id:b.id, label:b.label, conf:b.conf, teeth:b.teeth || []}));
+  const pending = S.boxes.some(b => !decOf(b.id) && b.label !== "Restoration");
+  $("psModal").hidden = false; $("psBody").innerHTML = `<p class="muted" dir="ltr">Writing the summary...</p>`; $("psSrc").textContent = "";
+  try{
+    const r = await fetch("/api/patient_summary", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({boxes, decisions: decisionList(), image_type: S.imageTitle || ""})});
+    if(!r.ok) throw new Error("Server error " + r.status);
+    const j = await r.json(); _ps = {sm: j.summary, pending};
+    $("psBody").innerHTML = psHtml(j.summary, pending);
+    $("psSrc").textContent = j.source === "template" ? "Fixed template" : "Draft: " + j.source;
+  } catch(e){ $("psBody").innerHTML = `<p class="err" dir="ltr">Could not write the summary: ${esc(e.message)}</p>`; }
+}
+$("psum").addEventListener("click", openPatientSummary);
+$("psClose").addEventListener("click", () => { $("psModal").hidden = true; });
+$("psModal").addEventListener("click", e => { if(e.target.id === "psModal") $("psModal").hidden = true; });
+$("psCopy").addEventListener("click", async () => {
+  try{ await navigator.clipboard.writeText($("psBody").innerText); toast("Summary copied."); } catch(e){ toast("Copy is not allowed here; select the text instead."); }
+});
+$("psPrint").addEventListener("click", () => {
+  if(!_ps) return;
+  const pa = $("printArea"); pa.setAttribute("dir", "rtl"); pa.innerHTML = psHtml(_ps.sm, _ps.pending);
+  const done = () => { pa.removeAttribute("dir"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done); setTimeout(() => window.print(), 150);
+});
+
+
+// ---------------- Compare two saved analyses ----------------
+let _cmpSel = [];
+function cmpUpdate(){
+  $("cmpBar").hidden = !_cmpSel.length;
+  $("cmpTxt").textContent = _cmpSel.length === 1 ? "1 selected: select one more analysis to compare." : _cmpSel.length + " selected.";
+  $("cmpGo").disabled = _cmpSel.length !== 2;
+}
+document.addEventListener("change", e => {
+  const c = e.target.closest("[data-cmp]"); if(!c) return;
+  const id = c.dataset.cmp;
+  if(c.checked){ _cmpSel.push(id); if(_cmpSel.length > 2){ _cmpSel.shift(); renderRecords(); } }
+  else _cmpSel = _cmpSel.filter(x => x !== id);
+  cmpUpdate();
+});
+function cmpFigure(rec, title){
+  const dec = {}; (rec.decisions || []).forEach(d => dec[d.id] = d.decision);
+  const bx = (rec.boxes || []).filter(b => dec[b.id] !== "Reject").map(b =>
+    `<div class="cb" style="--bc:${colorOf(b.label)};left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%"><span>${esc(b.label)}${b.teeth && b.teeth.length ? " · " + esc(b.teeth.join(",")) : ""}</span></div>`).join("");
+  return `<section class="card"><div class="ch"><h3>${esc(title)}</h3><span class="small" style="margin:0">${esc(rec.timestamp)}</span></div>
+    <div class="cmpimg"><img src="/api/records/${encodeURIComponent(rec.analysis_id)}/image" alt="">${bx}</div>
+    <div class="small">${esc(rec.image_name)}${rec.image_type_title ? " · " + esc(rec.image_type_title) : ""}${rec.patient_code ? " · 👤 " + esc(rec.patient_code) : ""}</div></section>`;
+}
+function cmpKeyMap(rec, useTeeth){
+  const dec = {}; (rec.decisions || []).forEach(d => dec[d.id] = d.decision);
+  const m = {};
+  (rec.boxes || []).filter(b => dec[b.id] !== "Reject" && b.label !== "Restoration").forEach(b => {
+    const keys = useTeeth ? (b.teeth || []) : [b.label];
+    keys.forEach(k => { (m[k] = m[k] || new Set()).add(b.label); });
+  });
+  return m;
+}
+async function openCompare(){
+  if(_cmpSel.length !== 2) return;
+  try{
+    const recs = await Promise.all(_cmpSel.map(id => fetch("/api/records/" + encodeURIComponent(id), {cache:"no-store"}).then(r => { if(!r.ok) throw new Error("Server error " + r.status); return r.json(); })));
+    recs.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+    const [A, B] = recs;
+    showView("compare");
+    $("cmpSub").textContent = (A.patient_code && A.patient_code === B.patient_code ? "Patient " + A.patient_code + " · " : "") + "older on the left, newer on the right." +
+      (A.patient_code !== B.patient_code ? " Note: these two analyses have different patient codes." : "");
+    $("cmpImgs").innerHTML = cmpFigure(A, "Before") + cmpFigure(B, "After");
+    const useTeeth = (A.boxes || []).some(b => b.teeth && b.teeth.length) && (B.boxes || []).some(b => b.teeth && b.teeth.length);
+    const mA = cmpKeyMap(A, useTeeth), mB = cmpKeyMap(B, useTeeth);
+    const keys = [...new Set([...Object.keys(mA), ...Object.keys(mB)])].sort((x, y) => useTeeth ? Number(x) - Number(y) : x.localeCompare(y));
+    let n = {new:0, res:0, chd:0, same:0};
+    const rows = keys.map(k => {
+      const a = [...(mA[k] || [])].sort(), b = [...(mB[k] || [])].sort();
+      const st = !a.length ? "new" : (!b.length ? "res" : (a.join() === b.join() ? "same" : "chd")); n[st]++;
+      const lbl = {new:"New", res:"Not seen now", chd:"Changed", same:"Unchanged"}[st];
+      return `<tr><td><b>${useTeeth ? "Tooth " + esc(k) : esc(k)}</b></td><td>${esc(a.join(", ") || "–")}</td><td>${esc(b.join(", ") || "–")}</td><td><span class="chg ${st}">${lbl}</span></td></tr>`;
+    });
+    $("cmpTbl").innerHTML = rows.length ? `<tr><th>${useTeeth ? "Tooth (FDI)" : "Finding type"}</th><th>Before</th><th>After</th><th>Change</th></tr>` + rows.join("")
+      : `<tr><td class="muted">No open findings in either analysis.</td></tr>`;
+    $("cmpCount").textContent = `${n.new} new · ${n.res} not seen now · ${n.chd} changed · ${n.same} unchanged` + (useTeeth ? " (by tooth)" : " (by finding type)");
+  } catch(e){ toast("Could not compare: " + e.message); }
+}
+$("cmpGo").addEventListener("click", openCompare);
+$("cmpClear").addEventListener("click", () => { _cmpSel = []; cmpUpdate(); renderRecords(); });
+$("cmpBack").addEventListener("click", () => showView("records"));
+
+
+// ---------------- Heatmap (EigenCAM) ----------------
+let _heatFor = null;
+function heatReset(){ _heatFor = null; $("heatImg").hidden = true; $("heatImg").removeAttribute("src"); $("heatBtn").classList.remove("on"); $("heatBtn").textContent = "🔥 Heatmap"; }
+async function toggleHeat(){
+  const hi = $("heatImg"), btn = $("heatBtn");
+  if(!hi.hidden){ hi.hidden = true; btn.classList.remove("on"); btn.textContent = "🔥 Heatmap"; return; }
+  if(!S.analysisId) return;
+  if(_heatFor !== S.analysisId){
+    btn.disabled = true; btn.textContent = "🔥 Working...";
+    try{
+      const r = await fetch("/api/heatmap/" + encodeURIComponent(S.analysisId), {cache:"no-store"});
+      if(!r.ok){ let m = "Server error " + r.status; try{ m = (await r.json()).detail || m; }catch(e){} throw new Error(m); }
+      const url = URL.createObjectURL(await r.blob());
+      await new Promise((ok, bad) => { hi.onload = ok; hi.onerror = () => bad(new Error("Could not show the heatmap")); hi.src = url; });
+      _heatFor = S.analysisId;
+    } catch(e){ toast("Heatmap: " + e.message); btn.disabled = false; btn.textContent = "🔥 Heatmap"; return; }
+    btn.disabled = false;
+  }
+  hi.hidden = false; btn.classList.add("on"); btn.textContent = "🔥 Hide heatmap";
+  toast("Heatmap: warm colours show where the detection model's features responded most. It explains the model, it is not a finding.");
+}
+$("heatBtn").addEventListener("click", toggleHeat);
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 3200); }
+function decOf(id){ return (S.decisions[id] || {}).decision || null; }
+function allDecided(){ return S.boxes.length > 0 && S.boxes.every(b => decOf(b.id)); }
+function anyDecided(){ return S.boxes.some(b => decOf(b.id)); }
+function busy(){ return S.reportBusy || S.reviseBusy; }
+function boxById(id){ return S.boxes.find(b => b.id === id); }
+function colorOf(label){ return CLASS_COLORS[label] || "#ef4444"; }
+function cstyle(label, dec){ return dec ? "" : `style="--c:${colorOf(label)}"`; }
+
+async function api(path, body){
+  const r = await fetch(path, {method:"POST", headers:JSON_HEADERS, body:JSON.stringify(body)});
+  if(!r.ok){
+    let d = "Server error " + r.status;
+    try { const j = await r.json(); if(j.detail) d = j.detail; } catch(e){}
+    throw new Error(d);
+  }
+  return r.json();
+}
+
+function confLevel(){
+  if(!S.boxes.length) return null;
+  const m = Math.max(...S.boxes.map(b=>b.conf));
+  return m >= 0.8 ? {t:"Confidence: High", c:""} : m >= 0.5 ? {t:"Confidence: Medium", c:"mid"} : {t:"Confidence: Low", c:"low"};
+}
+
+function renderSteps(){
+  const reviewDone = S.analysed && (S.boxes.length === 0 ? S.saved : allDecided());
+  const st = [["Upload Image", !!(S.file || S.record)], ["AI Analysis", S.analysed], ["Dentist Review", reviewDone], ["Report", S.saved]];
+  let html = "";
+  st.forEach(([name, done], i) => {
+    const active = !done && (i === 0 ? !(S.file || S.record) : (i === 1 ? S.file && !S.analysed : (i === 2 ? S.analysed : S.analysed && reviewDone)));
+    html += `<div class="st ${done?"done":(active?"active":"")}"><span class="c">${done?"✓":(i+1)}</span>${name}</div>`;
+    if(i < st.length-1) html += `<div class="ln"></div>`;
+  });
+  $("steps").innerHTML = html;
+}
+
+function renderStage(){
+  const hasImg = !!S.url;
+  $("empty").style.display = hasImg ? "none" : "flex";
+  $("imgWrap").style.display = hasImg ? "block" : "none";
+  if(hasImg && $("img").getAttribute("src") !== S.url) $("img").src = S.url;
+  const ov = $("overlay");
+  ov.innerHTML = "";
+  if(S.analysed && $("showBoxes").checked){
+    S.boxes.forEach(b => {
+      const c = CLS[decOf(b.id)] || "";
+      const cv = c ? "" : `--c:${colorOf(b.label)};`;
+      const seg = b.poly && b.poly.length >= 3;
+      if(seg){
+        const pts = b.poly.map(p => p[0] + "," + p[1]).join(" ");
+        ov.insertAdjacentHTML("beforeend",
+          `<svg class="mask ${c}" style="${cv}" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${pts}"/></svg>`);
+      }
+      ov.insertAdjacentHTML("beforeend",
+        `<div class="box ${c}${seg ? " seg" : ""}" data-bid="${b.id}" style="${cv}left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%"><span class="tag">#${b.id} ${esc(b.label)}${b.teeth && b.teeth.length ? " · " + esc(b.teeth.join(",")) : ""} ${b.conf.toFixed(2)}</span></div>`);
+    });
+  }
+  $("count").textContent = S.analysed ? S.boxes.length : 0;
+  const lvl = confLevel(), cb = $("conf");
+  if(lvl){ cb.style.display="inline-flex"; cb.className="badge "+lvl.c; cb.textContent = "✓ " + lvl.t; } else cb.style.display="none";
+}
+
+function findingCard(f){
+  const b = boxById(f.id);
+  const [tc, tl] = STATUS_TAG[f.status] || STATUS_TAG.pending;
+  const dc = f.status === "confirmed" ? "acc" : (f.status === "modified" ? "mod" : "");
+  const lab = b ? b.label : "Finding";
+  return `<div class="fcard"><div class="fh"><span class="dot ${dc}" ${dc ? "" : cstyle(lab, null)}></span>${esc(lab)} #${f.id}
+      ${b ? `<span class="sc">${b.conf.toFixed(2)}</span>` : ""}${b ? prioTag(b.label) : ""}${toothTag(b)}<span class="tag2 ${tc}">${tl}</span></div>
+    <div class="fl">Location: ${esc(f.location)}${b && b.teeth && b.teeth.length ? "" : " (approximate)"}</div>
+    ${f.observation ? `<p>${esc(f.observation)}</p>` : ""}
+    ${f.confidence_comment ? `<div class="fl">${esc(f.confidence_comment)}</div>` : ""}
+    ${f.dentist_note ? `<div class="dnote">Dentist note: ${esc(f.dentist_note)}</div>` : ""}</div>`;
+}
+
+function renderTab(){
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab===S.tab));
+  const r = S.report;
+  let html = "";
+  if(S.tab === "findings"){
+    if(!S.analysed) html = `<p class="muted">Run the analysis to see the findings.</p>`;
+    else if(!S.boxes.length) html = `<p class="muted">No areas above this threshold. Try a lower value.</p>`;
+    else {
+      if(S.reportBusy) html += `<div class="sum muted">Drafting the report with the language model...</div>`;
+      if(r){
+        html += triageBanner();
+        html += `<div class="sum">${esc(r.summary)}</div>`;
+        byPriority(r.findings || [], f => (boxById(f.id) || {}).label, f => (boxById(f.id) || {}).conf).forEach(f => { html += findingCard(f); });
+        if((r.dismissed || []).length) html += `<div class="fl">Dismissed by the dentist: ${r.dismissed.map(i => "#" + i).join(", ")}</div>`;
+      } else if(!S.reportBusy){
+        html += triageBanner();
+        byPriority(S.boxes, b => b.label, b => b.conf).forEach(b => { html += `<div class="fcard"><div class="fh"><span class="dot" ${cstyle(b.label, null)}></span>${esc(b.label)} #${b.id} <span class="sc">${b.conf.toFixed(2)}</span>${toothTag(b)}</div><div class="fl">Location: ${toothTxt(b) ? esc(toothTxt(b)) + " (FDI), " : ""}${esc(b.position)} (approximate)</div></div>`; });
+      }
+    }
+  } else if(S.tab === "explanation"){
+    html = r ? `<p class="muted">${esc(r.explanation)}</p><p class="muted">${esc(r.limitations)}</p>`
+             : `<p class="muted">The models mark areas of the image that may show the listed findings. Each mark shows a confidence score between 0 and 1. The explanation is written after the analysis.</p>`;
+  } else {
+    html = r ? `<ul class="recs">${(r.recommendations || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+             : `<p class="muted">Recommendations appear after the report is drafted. They are suggestions for the dentist's own verification.</p>`;
+  }
+  $("tabBody").innerHTML = html;
+  const rs = $("rsrc");
+  if(r && S.reportSource){ rs.style.display = "inline-flex"; rs.textContent = "Draft: " + S.reportSource; } else rs.style.display = "none";
+  const rg = $("regen");
+  rg.style.display = (S.analysed && S.boxes.length) ? "inline-block" : "none";
+  rg.disabled = busy() || S.saved;
+  if(S.llmError && r){ $("tabBody").insertAdjacentHTML("beforeend", `<div class="small warn">AI report unavailable (${esc(S.llmError)}). A fixed template is shown instead.</div>`); }
+}
+
+function renderReviewList(){
+  const box = $("reviewList");
+  if(!S.analysed){ box.innerHTML = `<p class="muted">Run the analysis to review the findings.</p>`; return; }
+  if(!S.boxes.length){ box.innerHTML = `<p class="muted">No suspected areas above this threshold. You can save the review as it is.</p>`; return; }
+  const lock = S.saved || busy();
+  box.innerHTML = byPriority(S.boxes, b => b.label, b => b.conf).map(b => {
+    const d = S.decisions[b.id] || {};
+    const btn = (dec, label) => `<button class="mini ${CLS[dec]} ${d.decision===dec?"sel":""}" data-id="${b.id}" data-dec="${dec}" ${lock?"disabled":""}>${label}</button>`;
+    const needNote = d.decision === "Modify" || d.decision === "Reject";
+    const ph = d.decision === "Modify" ? "What should change? (your note overrides the AI text)" : "Why is it rejected? (optional)";
+    return `<div class="rv"><div class="rvh"><span class="dot ${CLS[d.decision]||""}" ${cstyle(b.label, d.decision)}></span>#${b.id} ${esc(b.label)} <span class="sc">${b.conf.toFixed(2)}</span>${prioTag(b.label)}${toothTag(b)}<button class="zoomf" data-zoom="${b.id}" title="Zoom to this area">🔍</button><span class="pos">${esc(b.position)}</span></div>
+      <div class="rvb">${btn("Accept","✓ Accept")}${btn("Modify","✎ Modify")}${btn("Reject","✕ Reject")}</div>
+      ${needNote ? `<input class="rnote" data-id="${b.id}" maxlength="300" placeholder="${ph}" value="${esc(d.note||"")}" ${lock?"disabled":""}>` : ""}</div>`;
+  }).join("");
+}
+
+function renderLegend(){
+  const labels = [...new Set(S.boxes.map(b => b.label))];
+  let h = labels.map(l => `<span><i style="background:${colorOf(l)}"></i>${esc(l)}</span>`).join("");
+  h += `<span><i style="background:#22c55e"></i>Accepted</span><span><i style="background:#a855f7"></i>Modified</span><span><i style="background:#7b879f"></i>Rejected</span>`;
+  $("legend").innerHTML = h;
+  let info = "";
+  if(S.analysed){
+    info = "Image type: " + esc(S.imageTitle) + (S.models.length ? " · Models: " + S.models.map(esc).join(", ") : "");
+    S.notes.forEach(n => { info += `<br><span class="warn">${esc(n)}</span>`; });
+  }
+  $("detInfo").innerHTML = info;
+}
+
+function renderActions(){
+  const has = S.analysed && S.boxes.length > 0;
+  const lock = S.saved || busy();
+  $("acceptAll").disabled = !has || lock;
+  $("revise").disabled = !has || !anyDecided() || lock || !S.dirty;
+  $("save").disabled = !S.analysed || lock || (has && !allDecided());
+  $("notes").disabled = !S.analysed || S.saved;
+  $("dl").disabled = !S.analysed;
+  $("pdf").disabled = !S.analysed;
+  $("zoomBtn").disabled = !S.url;
+  $("heatBtn").disabled = !(S.analysed && S.analysisId);
+  if(S.analysisId !== _heatFor && !$("heatImg").hidden) heatReset();
+  $("psum").disabled = !S.analysed;
+  let hint = "";
+  if(S.saved) hint = "Saved. Run a new analysis to review another image.";
+  else if(has && !allDecided()) hint = "Choose Accept, Modify or Reject for every finding to enable saving.";
+  else if(S.dirty && has) hint = "Your review changed. Saving also updates the report.";
+  $("hint").textContent = hint;
+  $("revise").textContent = S.reviseBusy ? "Updating..." : "↻ Update report with my review";
+  $("save").textContent = S.saved ? "Saved ✓" : "Save Decision";
+}
+
+function renderHistory(rows){
+  const h = $("hist");
+  if(!rows || !rows.length){ h.innerHTML = `<p class="muted">No saved analyses yet.</p>`; return; }
+  h.innerHTML = rows.slice(0,4).map(r => `<div class="hc"><div class="d">${esc(r.timestamp)}</div><div class="n">${esc(r.image_name)}</div>
+      <div>${esc(r.areas)} areas · threshold ${esc(r.threshold)}</div>
+      <div style="margin-top:8px"><span class="tag2 ok">✓ ${esc(r.accepted)}</span><span class="tag2 warn">✎ ${esc(r.modified)}</span><span class="tag2 bad">✕ ${esc(r.rejected)}</span></div></div>`).join("");
+}
+
+async function loadHistory(){
+  try { const r = await fetch("/api/history"); const j = await r.json(); renderHistory(j.rows); }
+  catch(e){ $("hist").innerHTML = `<p class="err">Could not load history.</p>`; }
+}
+
+async function loadStatus(){
+  try{
+    const r = await fetch("/api/status"); S.status = await r.json();
+    const el = $("llmStatus");
+    if(S.status.llm_configured){ el.className = "small ok"; el.textContent = "✓ Gemini ready (" + S.status.model + ")"; }
+    else { el.className = "small warn"; el.textContent = "GEMINI_API_KEY is not set: the report uses a fixed template."; }
+    $("alStatus").textContent = "Active-learning cases saved: " + S.status.active_learning_cases;
+    const m = S.status.models || {}, names = {bitewing:"Panoramic caries", periapical:"Periapical", panoramic_disease:"Panoramic disease", panoramic_bone:"Bone loss", photo_crack:"Photo cracks", photo_wear:"Photo wear", photo_restoration:"Fillings/crowns", panoramic_teeth:"Tooth numbers"};
+    $("modelStatus").innerHTML = "Models: " + Object.keys(names).map(k => (m[k] ? "✓ " : "✗ ") + names[k]).join(" · ");
+  } catch(e){ $("llmStatus").textContent = "Could not reach the server."; }
+}
+
+function resetReview(){
+  S.analysisId = null; S.analysed = false; S.boxes = []; S.decisions = {}; S.report = null;
+  S.reportSource = ""; S.llmError = ""; S.dirty = false; S.saved = false;
+  S.imageTitle = ""; S.models = []; S.notes = []; S.record = null; heatReset();
+  $("notes").value = ""; $("ncount").textContent = "0";
+}
+
+function setFile(f){
+  if(!f) return;
+  resetReview();
+  S.file = f; S.url = /\.(dcm|dicom)$/i.test(f.name) ? "" : URL.createObjectURL(f);
+  $("fname").textContent = f.name;
+  $("run").disabled = false;
+  renderAll();
+}
+
+async function runAnalysis(){
+  if(!S.file) return;
+  const btn = $("run"); btn.disabled = true; btn.textContent = "Analysing...";
+  const fd = new FormData();
+  fd.append("file", S.file, S.file.name);
+  fd.append("threshold", String(S.threshold));
+  fd.append("image_type", $("itype").value);
+  fd.append("clahe", $("clahe").checked ? "true" : "false");
+  fd.append("send_images", $("sendImg").checked ? "true" : "false");
+  let ok = false;
+  try{
+    const r = await fetch("/api/detect", {method:"POST", body: fd});
+    if(!r.ok){ let d = "Server error " + r.status; try{ const j = await r.json(); if(j.detail) d = j.detail; }catch(e){} throw new Error(d); }
+    const j = await r.json();
+    const keepUrl = S.url, keepFile = S.file;
+    resetReview();
+    S.file = keepFile; S.url = j.view_url ? j.view_url + "?t=" + Date.now() : keepUrl;
+    S.analysisId = j.analysis_id; S.boxes = j.boxes; S.analysed = true; ok = true;
+    S.imageTitle = j.image_type_title || ""; S.models = j.models || []; S.notes = j.notes || [];
+  } catch(e){
+    toast("Analysis failed: " + e.message);
+  } finally {
+    btn.disabled = false; btn.innerHTML = "▶&nbsp; Run AI Analysis";
+  }
+  renderAll();
+  if(ok && S.boxes.length) requestReport();
+}
+
+async function requestReport(){
+  if(!S.analysisId || !S.boxes.length) return;
+  const sid = S.analysisId;
+  S.reportBusy = true; S.report = null; S.llmError = ""; renderAll();
+  try{
+    const j = await api("/api/report", {analysis_id: sid, include_images: $("sendImg").checked});
+    if(sid !== S.analysisId) return;
+    S.report = j.report; S.reportSource = j.report_source; S.llmError = j.llm_error || "";
+    S.dirty = anyDecided();
+  } catch(e){
+    if(sid === S.analysisId) toast("Report failed: " + e.message);
+  } finally {
+    if(sid === S.analysisId){ S.reportBusy = false; renderAll(); }
+  }
+}
+
+function decisionList(){
+  return S.boxes.filter(b => decOf(b.id)).map(b => ({id:b.id, decision:S.decisions[b.id].decision, note:S.decisions[b.id].note || ""}));
+}
+
+async function reviseReport(){
+  if(!S.analysisId || !anyDecided()) return true;
+  const sid = S.analysisId;
+  S.reviseBusy = true; renderAll();
+  let ok = false;
+  try{
+    const j = await api("/api/revise", {analysis_id: sid, decisions: decisionList(), notes: $("notes").value});
+    if(sid !== S.analysisId) return false;
+    S.report = j.report; S.reportSource = j.report_source; S.llmError = j.llm_error || ""; S.dirty = false; ok = true;
+    toast("Report updated with your review.");
+  } catch(e){ toast("Could not update the report: " + e.message); }
+  finally { if(sid === S.analysisId){ S.reviseBusy = false; renderAll(); } }
+  return ok;
+}
+
+async function saveDecision(){
+  if(S.dirty && S.boxes.length){ const ok = await reviseReport(); if(!ok) return; }
+  try{
+    const j = await api("/api/decision", {analysis_id: S.analysisId, dentist: $("dentistName").value.trim(),
+      notes: $("notes").value, decisions: decisionList(), patient_code: patientCode()});
+    S.saved = true;
+    toast("Decision saved to decisions_v3.csv. " + j.active_learning_cases + " case(s) added to the active-learning dataset.");
+    loadHistory(); loadStatus();
+  } catch(e){ toast("Could not save: " + e.message); }
+  renderAll();
+}
+
+function downloadReport(){
+  const r = S.report, now = new Date().toLocaleString();
+  const L = ["DENTALVISION AI - CARIES REVIEW REPORT", "=".repeat(44),
+    "Date / time      : " + now,
+    "Dentist          : " + dentistOf(),
+    "Patient code     : " + (patientCode() || "-"),
+    "Image            : " + fileName(),
+    "Image type       : " + (S.imageTitle || "-"),
+    "Detection models : " + (S.models.length ? S.models.join("; ") : "-"),
+    "Confidence limit : " + S.threshold.toFixed(2),
+    "Report source    : " + (S.reportSource || "none"), ""];
+  if(r){
+    L.push("SUMMARY", r.summary, "", "FINDINGS");
+    if(!(r.findings || []).length) L.push("  No findings.");
+    (r.findings || []).forEach(f => {
+      const b = boxById(f.id);
+      L.push(`  #${f.id} ${b ? b.label : "Finding"}${b ? " (confidence " + b.conf.toFixed(2) + ")" : ""} - ${f.status} - ${f.location}`);
+      if(f.observation) L.push("     " + f.observation);
+      if(f.dentist_note) L.push("     Dentist note: " + f.dentist_note);
+    });
+    if((r.dismissed || []).length) L.push("  Dismissed by the dentist: " + r.dismissed.map(i => "#" + i).join(", "));
+    L.push("", "EXPLANATION", r.explanation, "", "RECOMMENDATIONS (for the dentist's verification)");
+    (r.recommendations || []).forEach(x => L.push("  - " + x));
+    L.push("", "LIMITATIONS", r.limitations, "");
+  } else {
+    L.push("Suspected areas  : " + S.boxes.length);
+    S.boxes.forEach(b => L.push(`  #${b.id}  ${b.label}  confidence ${b.conf.toFixed(2)}`));
+    L.push("");
+  }
+  const d = decisionList();
+  L.push("DENTIST REVIEW");
+  if(!d.length) L.push("  Not recorded.");
+  d.forEach(x => L.push(`  #${x.id}: ${x.decision}${x.note ? " - " + x.note : ""}`));
+  L.push("Clinical notes   : " + ($("notes").value.trim() || "-"), "",
+    S.saved ? "Status: reviewed and saved by the dentist." : "Status: draft, not saved.",
+    "Decision support only. Final diagnosis by the dentist.");
+  const blob = new Blob([L.join("\n")], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "report.txt"; a.click();
+}
+
+function snapshotImage(){
+  const im = $("img"); if(!im || !im.naturalWidth) return "";
+  const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"); g.drawImage(im, 0, 0, W, H);
+  const fs = Math.max(14, Math.round(W / 55)); g.font = "bold " + fs + "px Arial"; g.lineWidth = Math.max(2, W / 400);
+  const DEC = {Accept:"#22c55e", Modify:"#a855f7", Reject:"#64748b"};
+  S.boxes.forEach(b => {
+    const dec = decOf(b.id), col = DEC[dec] || colorOf(b.label);
+    if(b.poly && b.poly.length >= 3){
+      g.beginPath(); b.poly.forEach((p, i) => { const x = p[0] * W / 100, y = p[1] * H / 100; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.closePath(); g.globalAlpha = .28; g.fillStyle = col; g.fill(); g.globalAlpha = 1; g.strokeStyle = col; g.stroke();
+    }
+    const x = b.x * W / 100, y = b.y * H / 100, w = b.w * W / 100, h = b.h * H / 100;
+    g.strokeStyle = col; g.setLineDash(dec === "Reject" ? [8, 6] : []); g.strokeRect(x, y, w, h); g.setLineDash([]);
+    const t = "#" + b.id + " " + b.label + (b.teeth && b.teeth.length ? " · " + b.teeth.join(",") : "") + " " + b.conf.toFixed(2), tw = g.measureText(t).width + 10, ty = Math.max(0, y - fs - 6);
+    g.fillStyle = col; g.fillRect(x, ty, tw, fs + 6); g.fillStyle = "#fff"; g.fillText(t, x + 5, ty + fs);
+  });
+  try{ return cv.toDataURL("image/jpeg", .9); } catch(e){ return ""; }
+}
+
+function exportPdf(){
+  if(!S.analysed) return;
+  const r = S.report, e = esc, now = new Date().toLocaleString();
+  const snap = snapshotImage(), d = decisionList();
+  const rows = [["Date / time", now], ["Dentist", dentistOf() || "-"], ["Patient code", patientCode() || "-"], ["Image", fileName()],
+    ["Image type", S.imageTitle || "-"], ["Detection models", S.models.length ? S.models.join("; ") : "-"],
+    ["Confidence threshold", S.threshold.toFixed(2)], ["Report source", S.reportSource || "none"]];
+  let h = `<h1>DentalVision AI - Review Report</h1><div class="sub">AI-assisted dental image review. Draft for the dentist.</div>
+    <table>${rows.map(x => `<tr><td>${e(x[0])}</td><td>${e(x[1])}</td></tr>`).join("")}</table>`;
+  if(snap) h += `<h2>Image with detections</h2><img src="${snap}" alt="Annotated image">
+    <div class="sub">Green = accepted, purple = modified, grey dashed = rejected, other colours = not yet reviewed.</div>`;
+  h += odontoPrint();
+  if(r){
+    h += `<h2>Summary</h2><p>${e(r.summary)}</p><p><b>Review order:</b> ${e(triageText())}</p><h2>Findings</h2>`;
+    if(!(r.findings || []).length) h += "<p>No findings.</p>";
+    byPriority(r.findings || [], f => (boxById(f.id) || {}).label, f => (boxById(f.id) || {}).conf).forEach(f => {
+      const b = boxById(f.id);
+      h += `<div class="f"><span class="st">${e({Accept:"accepted",Modify:"modified",Reject:"rejected"}[decOf(f.id)] || f.status || "pending")}</span><b>#${f.id} ${e(b ? b.label : "Finding")}${b ? " (confidence " + b.conf.toFixed(2) + ", " + PRIO_TXT[prioOf(b.label)] + ")" : ""}</b>
+        <div>Location: ${e(f.location)}${b && b.teeth && b.teeth.length ? " · " + e(toothTxt(b)) + " (FDI, as numbered by the model)" : " (approximate)"}</div>${f.observation ? `<div>${e(f.observation)}</div>` : ""}
+        ${f.dentist_note ? `<div class="dn">Dentist note: ${e(f.dentist_note)}</div>` : ""}</div>`;
+    });
+    if((r.dismissed || []).length) h += `<p>Dismissed by the dentist: ${r.dismissed.map(i => "#" + i).join(", ")}</p>`;
+    h += `<h2>Explanation</h2><p>${e(r.explanation)}</p><h2>Recommendations (for the dentist's verification)</h2>
+      <ul>${(r.recommendations || []).map(x => `<li>${e(x)}</li>`).join("")}</ul><h2>Limitations</h2><p>${e(r.limitations)}</p>`;
+  } else {
+    h += `<h2>Suspected areas</h2><ul>${S.boxes.map(b => `<li>#${b.id} ${e(b.label)} - confidence ${b.conf.toFixed(2)}</li>`).join("") || "<li>None</li>"}</ul>`;
+  }
+  h += `<h2>Dentist review</h2>`;
+  h += d.length ? `<ul>${d.map(x => `<li>#${x.id}: ${e(x.decision)}${x.note ? " - " + e(x.note) : ""}</li>`).join("")}</ul>` : "<p>Not recorded.</p>";
+  h += `<p><b>Clinical notes:</b> ${e($("notes").value.trim() || "-")}</p>
+    <p><b>Status:</b> ${S.saved ? "reviewed and saved by the dentist" : "draft, not saved"}</p>
+    <div class="disc">Decision support only. This report is drafted with AI models and may contain mistakes. The final diagnosis and all decisions belong to the licensed dentist.</div>`;
+  $("printArea").removeAttribute("dir"); $("printArea").innerHTML = h;
+  const old = document.title; document.title = "DentalVision-report-" + now.replace(/[^0-9]+/g, "-").replace(/-$/, "");
+  const done = () => { document.title = old; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  setTimeout(() => window.print(), 150);
+}
+
+function renderAll(){ renderSteps(); renderStage(); renderLegend(); renderTab(); renderReviewList(); renderActions(); renderOdonto(); }
+
+// Events
+$("drop").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", e => setFile(e.target.files[0]));
+["dragenter","dragover"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave","drop"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+$("thr").addEventListener("input", e => { S.threshold = e.target.value/100; $("thrVal").textContent = S.threshold.toFixed(2); });
+$("thr").addEventListener("change", () => { if(S.file && S.analysed && !S.saved && !busy()) runAnalysis(); });
+$("clahe").addEventListener("change", () => { if(S.file && S.analysed && !S.saved && !busy()) runAnalysis(); });
+$("run").addEventListener("click", runAnalysis);
+$("pdf").addEventListener("click", exportPdf);
+$("regen").addEventListener("click", requestReport);
+$("showBoxes").addEventListener("change", renderStage);
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.tab; renderTab(); }));
+$("reviewList").addEventListener("click", e => {
+  const b = e.target.closest(".mini"); if(!b || b.disabled) return;
+  const id = Number(b.dataset.id), dec = b.dataset.dec;
+  const cur = S.decisions[id] || {};
+  S.decisions[id] = {decision: dec, note: dec === "Accept" ? "" : (cur.note || "")};
+  S.dirty = true; renderAll();
+});
+$("reviewList").addEventListener("input", e => {
+  if(!e.target.classList.contains("rnote")) return;
+  const id = Number(e.target.dataset.id);
+  if(S.decisions[id]){ S.decisions[id].note = e.target.value; S.dirty = true; renderActions(); }
+});
+$("acceptAll").addEventListener("click", () => {
+  S.boxes.forEach(b => { if(!decOf(b.id)) S.decisions[b.id] = {decision:"Accept", note:""}; });
+  S.dirty = true; renderAll();
+});
+$("revise").addEventListener("click", reviseReport);
+$("notes").addEventListener("input", e => { $("ncount").textContent = e.target.value.length; if(anyDecided()){ S.dirty = true; renderActions(); } });
+$("save").addEventListener("click", saveDecision);
+$("dl").addEventListener("click", downloadReport);
+
+$("nav-new").addEventListener("click", e => {
+  e.preventDefault();
+  if(S.analysed && !S.saved && !S.record && !confirm("Start a new analysis? The current review is not saved yet.")) return;
+  showView("dash");
+  resetReview();
+  S.file = null; S.url = null; $("file").value = ""; $("fname").textContent = ""; $("pcode").value = "";
+  $("run").disabled = true; applySettings(); renderAll();
+  window.scrollTo({top:0, behavior:"smooth"});
+  const d = $("drop"); d.classList.add("over", "pulse"); setTimeout(() => d.classList.remove("over", "pulse"), 1800);
+  toast("New analysis: choose a dental image.");
+  $("file").click();
+});
+
+$("dentistName").addEventListener("input", e => { $("avatar").textContent = (e.target.value.trim()[0] || "D").toUpperCase(); });
+try { const n = localStorage.getItem("dentistName"); if(n){ $("dentistName").value = n; $("avatar").textContent = n[0].toUpperCase(); } } catch(e){}
+$("dentistName").addEventListener("change", e => { try{ localStorage.setItem("dentistName", e.target.value); }catch(err){} });
+
+renderAll();
+// ---- PWA: install + open on phone ----
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+$("nav-install").addEventListener("click", async ev => {
+  ev.preventDefault();
+  if (window.matchMedia("(display-mode: standalone)").matches) { toast("The app is already installed."); return; }
+  if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; return; }
+  toast("Android Chrome: menu (⋮) > Install app / Add to Home screen. iPhone Safari: Share > Add to Home Screen.");
+});
+$("nav-phone").addEventListener("click", async ev => {
+  ev.preventDefault();
+  const dlg = $("phoneDlg"), box = $("phoneQr"), out = $("phoneUrl");
+  box.textContent = "Loading..."; out.textContent = ""; dlg.showModal();
+  try {
+    const j = await (await fetch("/api/lan")).json();
+    const url = (j.urls || [])[0];
+    if (!url) { box.textContent = "No network address found."; return; }
+    out.textContent = url;
+    const r = await fetch("/api/qr?text=" + encodeURIComponent(url));
+    box.innerHTML = r.ok ? await r.text() : "QR not available. Type the address above on the phone.";
+    const svg = box.querySelector("svg"); if (svg) { svg.style.width = "100%"; svg.style.height = "auto"; }
+  } catch (e) { box.textContent = "Could not read the network address."; }
+});
+$("phoneClose").addEventListener("click", () => $("phoneDlg").close());
+
+loadHistory();
+loadStatus();
+
+// Server heartbeat: show a red banner when the server cannot be reached.
+let _srvDown = false;
+async function heartbeat(){
+  let ok = false;
+  try{
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 4000);
+    const r = await fetch("/api/status", {cache:"no-store", signal:c.signal}); clearTimeout(t); ok = r.ok;
+  } catch(e){ ok = false; }
+  $("offBanner").style.display = ok ? "none" : "block";
+  if(ok && _srvDown){ _srvDown = false; loadStatus(); }
+  if(!ok) _srvDown = true;
+}
+setInterval(heartbeat, 5000);
+window.addEventListener("online", heartbeat); window.addEventListener("offline", heartbeat);
+heartbeat();
+
+// ---------------- Pages: records, dataset & training, settings ----------------
+function fileName(){ return S.file ? S.file.name : (S.record ? S.record.image_name : "-"); }
+function dentistOf(){ return S.record ? (S.record.dentist || "") : $("dentistName").value.trim(); }
+function fmt(v){ return (v === null || v === undefined || v === "") ? "–" : Number(v).toFixed(3); }
+
+function showView(v){
+  ["dash","records","data","settings","reports","about","compare"].forEach(k => { const el = $("view-" + k); if(el) el.hidden = (k !== v); });
+  document.querySelectorAll("nav a[data-view]").forEach(a => { a.classList.toggle("active", a.dataset.view === v); if(a.dataset.view === v && a.scrollIntoView) a.scrollIntoView({block:"nearest", inline:"nearest"}); });
+  window.scrollTo({top:0});
+  if(v === "records") loadRecords();
+  if(v === "data") loadModels();
+  if(v === "settings") fillSettings();
+  if(v === "reports") loadStats();
+}
+
+let _records = [];
+async function loadRecords(){
+  try{
+    const r = await fetch("/api/records", {cache:"no-store"}); if(!r.ok) throw new Error("Server error " + r.status);
+    _records = (await r.json()).rows || []; renderRecords();
+  } catch(e){ $("recList").innerHTML = `<p class="err">Could not load records: ${esc(e.message)}</p>`; }
+}
+function renderRecords(){
+  const q = ($("recSearch").value || "").toLowerCase().trim();
+  const rows = _records.filter(r => !q || (r.image_name + " " + r.dentist + " " + (r.patient_code || "")).toLowerCase().includes(q));
+  if(!rows.length){ $("recList").innerHTML = `<p class="muted">${_records.length ? "No record matches this search." : "No saved analyses yet. Run an analysis, review it and press Save Decision."}</p>`; return; }
+  $("recList").innerHTML = rows.map(r => `<div class="rec">
+      ${r.full ? `<img loading="lazy" src="/api/records/${esc(r.analysis_id)}/image" alt="">` : `<div class="ph">🦷</div>`}
+      <div><div class="n">${r.patient_code ? `<button class="pc" data-code="${esc(r.patient_code)}" title="Show all images of this patient">👤 ${esc(r.patient_code)}</button> ` : ""}${esc(r.image_name)}</div>
+        <div class="d">${esc(r.timestamp)}${r.image_type_title ? " · " + esc(r.image_type_title) : ""} · ${esc(r.areas)} areas · ${esc(r.dentist || "-")}</div>
+        <div style="margin-top:6px"><span class="tag2 ok">✓ ${esc(r.accepted)}</span><span class="tag2 warn">✎ ${esc(r.modified)}</span><span class="tag2 bad">✕ ${esc(r.rejected)}</span></div></div>
+      <div class="act">${r.full ? `<label class="cmpchk" title="Select two analyses to compare"><input type="checkbox" data-cmp="${esc(r.analysis_id)}" ${_cmpSel.includes(r.analysis_id) ? "checked" : ""}> Compare</label><button class="sbtn pri" data-open="${esc(r.analysis_id)}" style="padding:9px 16px">Open</button>`
+                                 : `<span class="small" style="margin:0">Summary only (saved before records existed)</span>`}</div></div>`).join("");
+}
+async function openRecord(sid){
+  try{
+    const r = await fetch("/api/records/" + encodeURIComponent(sid), {cache:"no-store"}); if(!r.ok) throw new Error("Server error " + r.status);
+    const rec = await r.json();
+    resetReview();
+    S.file = null; S.record = rec;
+    S.url = "/api/records/" + encodeURIComponent(sid) + "/image";
+    S.analysisId = null; S.boxes = rec.boxes || []; S.analysed = true; S.saved = true;
+    S.threshold = rec.threshold || S.threshold; $("thr").value = Math.round(S.threshold * 100); $("thrVal").textContent = S.threshold.toFixed(2);
+    S.imageTitle = rec.image_type_title || ""; S.models = rec.models || []; S.notes = rec.notes_pipeline || [];
+    S.report = rec.report || null; S.reportSource = rec.report_source || "";
+    (rec.decisions || []).forEach(d => { S.decisions[d.id] = {decision: d.decision, note: d.note || ""}; });
+    $("notes").value = rec.notes || ""; $("ncount").textContent = String(($("notes").value || "").length);
+    $("fname").textContent = rec.image_name + " (saved record, read-only)";
+    $("pcode").value = rec.patient_code || "";
+    $("run").disabled = true;
+    showView("dash"); renderAll();
+    toast("Opened the saved record from " + rec.timestamp + ". Use Export PDF to print it again.");
+  } catch(e){ toast("Could not open the record: " + e.message); }
+}
+$("recList").addEventListener("click", e => {
+  const c = e.target.closest("[data-code]"); if(c){ $("recSearch").value = c.dataset.code; renderRecords(); return; }
+  const b = e.target.closest("[data-open]"); if(b) openRecord(b.dataset.open); });
+$("recSearch").addEventListener("input", renderRecords);
+
+async function loadModels(){
+  try{
+    const r = await fetch("/api/models", {cache:"no-store"}); if(!r.ok) throw new Error("Server error " + r.status);
+    const j = await r.json(), ms = j.models || [];
+    const bar = v => (v == null ? "" : `<div class="bar"><i style="width:${Math.round(v * 100)}%"></i></div>`);
+    $("dataLoaded").textContent = ms.filter(m => m.loaded).length + " of " + ms.length + " model files loaded · SAM 2 " + (j.sam_loaded ? "loaded" : "not loaded");
+    $("modelTbl").innerHTML = `<tr><th>Model</th><th>Module</th><th>Finds</th><th>Training data</th><th>Evaluated on</th><th>P</th><th>R</th><th>mAP50</th><th>File</th></tr>` +
+      ms.map(m => `<tr><td><b>${esc(m.title)}</b><div class="small" style="margin:2px 0 0">${esc(m.arch || "")}</div></td><td>${esc(m.module || "")}</td>
+        <td>${esc(m.task || "")}</td><td>${esc(m.data || "")}</td><td>${esc(m.split || "")}</td>
+        <td class="num">${fmt(m.p)}</td><td class="num">${fmt(m.r)}</td><td class="num">${fmt(m.map50)}${bar(m.map50)}</td>
+        <td>${m.loaded ? '<span class="tag2 ok">✓ ' : '<span class="tag2 bad">✗ '}${esc(m.file)}</span></td></tr>`).join("");
+    $("extraTbl").innerHTML = `<tr><th>Component</th><th>Role</th><th>Data</th><th>Result</th></tr>` +
+      (j.extra || []).map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.task)}</td><td>${esc(x.data)}</td><td>${esc(x.result)}</td></tr>`).join("");
+    const al = j.active_learning || [];
+    $("alCount").textContent = (S.status ? S.status.active_learning_cases : al.length) + " case(s) saved";
+    $("alTbl").innerHTML = al.length ? `<tr><th>Date</th><th>Image</th><th>Finding</th><th>Decision</th><th>Dentist note</th><th>Next step</th></tr>` +
+      al.map(c => `<tr><td class="num">${esc(String(c.timestamp || "").replace("T", " "))}</td><td style="word-break:break-all">${esc(c.source_image_name)}</td>
+        <td>#${esc(c.finding_id)} ${esc(c.predicted_class)} <span class="muted">(${c.confidence != null ? Number(c.confidence).toFixed(2) : "-"})</span></td>
+        <td>${c.decision === "Reject" ? '<span class="tag2 bad">✕ Reject</span>' : '<span class="tag2 warn">✎ Modify</span>'}</td>
+        <td>${esc(c.dentist_note || "-")}</td><td class="muted">${esc(c.suggested_action || "")}</td></tr>`).join("")
+      : `<tr><td class="muted">No cases yet. They appear after the dentist rejects or modifies a finding and saves.</td></tr>`;
+  } catch(e){ $("modelTbl").innerHTML = `<tr><td class="err">Could not load: ${esc(e.message)}</td></tr>`; }
+}
+
+const SET_DEFAULTS = {type:"auto", thr:25, clahe:false, send:true};
+function getSettings(){ let o = {}; try{ o = JSON.parse(localStorage.getItem("dvSettings") || "{}") || {}; }catch(e){} return Object.assign({}, SET_DEFAULTS, o); }
+function applySettings(){
+  const st = getSettings();
+  $("itype").value = st.type; $("thr").value = st.thr; S.threshold = st.thr / 100; $("thrVal").textContent = S.threshold.toFixed(2);
+  $("clahe").checked = !!st.clahe; $("sendImg").checked = !!st.send;
+}
+async function fillSettings(){
+  const st = getSettings();
+  $("setName").value = $("dentistName").value; $("setType").value = st.type; $("setThr").value = st.thr;
+  $("setThrVal").textContent = (st.thr / 100).toFixed(2); $("setClahe").checked = !!st.clahe; $("setSend").checked = !!st.send;
+  let lan = [];
+  try{ const r = await fetch("/api/lan", {cache:"no-store"}); if(r.ok) lan = (await r.json()).urls || []; }catch(e){}
+  const s = S.status || {}, m = s.models || {};
+  $("sysInfo").innerHTML = `<div class="kv">
+    <span>Report model</span><b>${s.llm_configured ? "Gemini (" + esc(s.model) + ")" : "Not configured (fixed template)"}</b>
+    <span>Detection models</span><b>${Object.values(m).filter(Boolean).length} of ${Object.keys(m).length} loaded</b>
+    <span>Active-learning cases</span><b>${esc(s.active_learning_cases != null ? s.active_learning_cases : "-")}</b>
+    <span>Phone address</span><b>${lan.length ? lan.map(esc).join("<br>") : "-"}</b>
+    <span>Server</span><b>${esc(location.origin)}</b></div>`;
+}
+$("setThr").addEventListener("input", e => { $("setThrVal").textContent = (e.target.value / 100).toFixed(2); });
+$("setSave").addEventListener("click", () => {
+  const st = {type: $("setType").value, thr: Number($("setThr").value), clahe: $("setClahe").checked, send: $("setSend").checked};
+  try{ localStorage.setItem("dvSettings", JSON.stringify(st)); }catch(e){}
+  const n = $("setName").value.trim() || "Dentist";
+  $("dentistName").value = n; $("avatar").textContent = n[0].toUpperCase();
+  try{ localStorage.setItem("dentistName", n); }catch(e){}
+  if(!S.analysed) applySettings();
+  toast("Settings saved on this device.");
+});
+$("setReset").addEventListener("click", () => {
+  try{ localStorage.removeItem("dvSettings"); }catch(e){}
+  fillSettings(); if(!S.analysed) applySettings(); toast("Settings reset to defaults.");
+});
+document.querySelectorAll("nav a[data-view]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); showView(a.dataset.view); }));
+applySettings();
+
+
+// ---------------- Reports (statistics) ----------------
+async function loadStats(){
+  try{
+    const r = await fetch("/api/stats", {cache:"no-store"}); if(!r.ok) throw new Error("Server error " + r.status);
+    const j = await r.json(), t = j.totals, rev = t.Accept + t.Modify + t.Reject;
+    const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+    $("kpis").innerHTML = [["Saved analyses", t.analyses], ["Findings reviewed", rev],
+      ["Accepted as found", pct(t.Accept, rev)], ["Active-learning cases", j.active_learning_cases]]
+      .map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${esc(k[1])}</div></div>`).join("");
+    const L = j.by_label || [];
+    $("labelTbl").innerHTML = L.length ? `<tr><th>Finding</th><th>Flagged</th><th>Accepted</th><th>Modified</th><th>Rejected</th><th>Agreement</th><th>Mean conf.</th></tr>` +
+      L.map(e => { const d = e.Accept + e.Modify + e.Reject;
+        return `<tr><td><span class="dot" style="--c:${colorOf(e.label)};display:inline-block;margin-right:6px"></span>${esc(e.label)}</td><td class="num">${e.n}</td>
+          <td class="num">${e.Accept}</td><td class="num">${e.Modify}</td><td class="num">${e.Reject}</td>
+          <td><div class="stack" title="green = accepted, purple = modified, grey = rejected">${d ? `<i style="width:${100*e.Accept/d}%;background:#22c55e"></i><i style="width:${100*e.Modify/d}%;background:#a855f7"></i><i style="width:${100*e.Reject/d}%;background:#7b879f"></i>` : ""}</div>
+          <div class="small" style="margin:3px 0 0">${pct(e.Accept, d)} accepted</div></td><td class="num">${e.mean_conf != null ? e.mean_conf.toFixed(2) : "–"}</td></tr>`; }).join("")
+      : `<tr><td class="muted">No detailed records yet. Save a reviewed analysis to see this table.</td></tr>`;
+    $("labelNote").textContent = `Based on ${j.records_with_details} analysis(es) saved with full details. Totals at the top also include ${Math.max(0, t.analyses - j.records_with_details)} older save(s).`;
+    const T = j.by_type || [], tmax = Math.max(1, ...T.map(x => x.n));
+    $("typeList").innerHTML = T.length ? T.map(x => `<div class="hbar"><span>${esc(x.type)}</span><div class="bar" style="margin:0"><i style="width:${100*x.n/tmax}%"></i></div><b class="num">${x.n}</b></div>`).join("") : `<p class="muted">No data yet.</p>`;
+    const D = j.by_day || [], dmax = Math.max(1, ...D.map(x => x.n));
+    $("dayChart").innerHTML = D.length ? D.map(x => `<div class="hbar"><span class="num">${esc(x.day)}</span><div class="bar" style="margin:0"><i style="width:${100*x.n/dmax}%"></i></div><b class="num">${x.n}</b></div>`).join("") : `<p class="muted">No data yet.</p>`;
+  } catch(e){ $("kpis").innerHTML = `<p class="err">Could not load the statistics: ${esc(e.message)}</p>`; }
+}
+
+</script>
+<script>if(new URLSearchParams(location.search).get("demo")==="1"){const d=document.createElement("script");d.src="/static/demo.js?v=2";document.body.appendChild(d);}</script>
+</body>
+</html>

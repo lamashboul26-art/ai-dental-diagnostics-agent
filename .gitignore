@@ -1,0 +1,45 @@
+# --- Patient data and local logs (never upload) ---
+records/
+active_learning/
+decisions*.csv
+*.dcm
+*.dicom
+
+# --- Secrets ---
+.env
+*.env
+*.key
+secrets*
+
+# --- Model files (too large for GitHub: upload them to Releases) ---
+*.pt
+*.pth
+*.onnx
+
+# --- Old versions, backups and tools not needed to run the app ---
+backup_dec19/
+dental_pwa_update/
+video_tools/
+app.py
+app_old.py
+import csv.txt
+*_backup*.py
+*_backup*.html
+*_pre_*.py
+*_pre_*.html
+
+# --- Media (demo video, test images) ---
+*.mp4
+*.mov
+*.jpg
+*.jpeg
+
+# --- Python and system files ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+Thumbs.db
+desktop.ini
+.DS_Store
