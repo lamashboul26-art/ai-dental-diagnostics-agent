@@ -43,12 +43,12 @@ A GPU is not needed. The app runs on a normal laptop CPU.
 
 ---
 
-## Quick install (PC)
+## Quick install (PC) – 2 steps
 
-1. Install **Python 3.12** and tick **"Add python.exe to PATH"**.
-   Also install the **Microsoft Visual C++ Redistributable (x64)** from https://aka.ms/vs/17/release/vc_redist.x64.exe (PyTorch needs it; many PCs already have it).
-2. Click **Code → Download ZIP** on this page and unzip it, for example to `Desktop\dental-app`.
-3. Double-click **`setup.bat`** inside the folder. It creates the Python environment, installs the packages, downloads the 9 model files from Releases and starts the app. This takes about 20–30 minutes the first time.
+1. Click **Code → Download ZIP** on this page and unzip it, for example to `Desktop\dental-app`.
+2. Double-click **`setup.bat`** inside the folder. If Windows shows "Windows protected your PC", click **More info → Run anyway**; if it asks "Do you want to allow this app to make changes", click **Yes**.
+
+`setup.bat` installs Python 3.12 and the Microsoft Visual C++ Redistributable if they are missing, creates the Python environment, installs the packages, downloads the 9 model files from Releases and starts the app. The first run takes about 20–30 minutes; when it finishes, the app opens in the browser at `http://localhost:8000`.
 
 If you prefer to do it by hand, follow the steps below.
 
