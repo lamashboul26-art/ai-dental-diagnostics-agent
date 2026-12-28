@@ -48,7 +48,7 @@ A GPU is not needed. The app runs on a normal laptop CPU.
 1. Click **Code → Download ZIP** on this page and unzip it, for example to `Desktop\dental-app`.
 2. Double-click **`setup.bat`** inside the folder. If Windows shows "Windows protected your PC", click **More info → Run anyway**.
 
-`setup.bat` checks for Python 3.12 and the Microsoft Visual C++ Redistributable. If one is missing, it opens the official download page and asks you to install it and run `setup.bat` again. Then it creates the Python environment, installs the packages, downloads the 9 model files from Releases (`get_models.py`) and starts the app. The first run takes about 20–30 minutes; when it finishes, the app opens at `http://localhost:8000`.
+`setup.bat` installs Python 3.12 and the Microsoft Visual C++ Redistributable by itself if they are missing (with Windows' `winget`; if that is not possible it opens the official download page), creates the Python environment, installs the packages, downloads the 9 model files from Releases (`get_models.py`) and starts the app. The first run takes about 20–30 minutes; when it finishes, the app opens at `http://localhost:8000`.
 
 > **Antivirus note:** some antivirus programs may quarantine a new `.bat` file from the internet. `setup.bat` only runs the steps listed above; you can restore it from the antivirus quarantine, or follow the step-by-step installation below.
 
