@@ -207,4 +207,4 @@ Full details are in the final project report.
 
 ## Acknowledgements
 
-Dr. Mohammad Al-Rousan (supervisor); the creators of DENTEX, AlphaDent, the Mendeley periapical database, the Zenodo crack dataset and the Roboflow datasets; Ultralytics, Meta (SAM 2), LangGraph, FastAPI and Google Gemini.
+ the creators of DENTEX, AlphaDent, the Mendeley periapical database, the Zenodo crack dataset and the Roboflow datasets; Ultralytics, Meta (SAM 2), LangGraph, FastAPI and Google Gemini.
